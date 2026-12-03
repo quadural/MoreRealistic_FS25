@@ -562,3 +562,7 @@ fix bug : air consumption when going at more than 7.2kph in reverse ("manual dir
             - add Zetor 16045
             - Improved autoshift logic
             - add Deutz Fahr 6C and Same Virtus RVshift
+
+202612XX    - add Iseki TJW1233
+            - add Lizard MKS32 (food grade tanker semi trailer)
+            - Improved autoshift logic

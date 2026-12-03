@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<vehicle type="tractor" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+
+    <MR>true</MR>
+
+    <!--
+
+    no front ballast possible in game !
+
+    About 5000kg with 540/65R38 tires + all fluids + driver
+    about 3100kg on the rear axle
+
+    Brake deceleration = 3.7m/s2
+    Max mass = 7T => 7 * 3.7 / 4 /2 = 3.24
+    -->
+
+    <parentFile xmlFilename="$data/vehicles/iseki/seriesTJW/seriesTJW.xml">
+            <attributes>
+
+                <set path="vehicle.base.components.component(0)#centerOfMass" value="0 1.03 -0.14"/>
+                <set path="vehicle.base.components.component(0)#mass" value="3500"/>
+                <set path="vehicle.base.components.component(1)#centerOfMass" value="0 0 0"/>
+                <set path="vehicle.base.components.component(1)#mass" value="450"/>
+
+
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#damper" value="4"/> <!-- no suspended front axle -->
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#damper" value="4"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#damper" value="12"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#damper" value="12"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#spring" value="50"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#spring" value="50"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#spring" value="70"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#spring" value="70"/>
+
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#yOffset" value="0.035"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#yOffset" value="0.035"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#xOffset" value="0.025"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#xOffset" value="0.025"/>
+
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#yOffset" value="0.05"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#yOffset" value="0.05"/>
+
+                <set path="vehicle.wheels.ackermannSteeringConfigurations.ackermannSteering(0)#rotMax" value="44"/> <!-- std wheels -->
+                <set path="vehicle.wheels.ackermannSteeringConfigurations.ackermannSteering(1)#rotMax" value="30"/> <!-- front duals narrow -->
+
+                <!-- front duals std -->
+                <set path="vehicle.wheels.ackermannSteeringConfigurations.ackermannSteering(2)#rotMax" value="25"/>
+                <set path="vehicle.wheels.ackermannSteeringConfigurations.ackermannSteering(2)#rotSpeed" value="40"/>
+                <set path="vehicle.wheels.ackermannSteeringConfigurations.ackermannSteering(2)#rotCenterWheel1" value="3"/>
+                <set path="vehicle.wheels.ackermannSteeringConfigurations.ackermannSteering(2)#rotCenterWheel2" value="4"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(9).wheels#ackermannSteeringIndex" value="3"/>
+
+
+                <!-- gsVehicleAnalyze fix -->
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#restLoad" value="0.95"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#restLoad" value="0.95"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#restLoad" value="1.5"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#restLoad" value="1.5"/>
+
+                <set path="vehicle.attacherJoints.attacherJoint(0)#lowerRotationOffset" value="0.13"/>
+                <set path="vehicle.attacherJoints.attacherJoint(0)#upperRotationOffset" value="0.13"/>
+                <set path="vehicle.attacherJoints.attacherJoint(0).distanceToGround#lower" value="0.301"/>
+                <set path="vehicle.attacherJoints.attacherJoint(0).distanceToGround#upper" value="1.084"/>
+                <!-- end gsVehicleAnalyze -->
+
+
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(0)#maxSpeedRatio" value="1.3" />
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(1)#maxSpeedRatio" value="1.3" />
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(2)#maxSpeedRatio" value="1.3" />
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(2)#torqueRatio" value="0.35" />
+
+                <!-- attacher joint rot limit -->
+                <set path="vehicle.attacherJoints.attacherJoint(1)#lowerRotLimit" value="25 74 50"/> <!-- trailer high -->
+                <set path="vehicle.attacherJoints.attacherJoint(2)#lowerRotLimit" value="25 64 50"/> <!-- trailer low -->
+
+
+                <remove path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission" />
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#name" value="$l10n_info_transmission_powerShift" />
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#autoGearChangeTime" value="1"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#gearChangeTime" value="0"/> <!-- 8 powershift gears -->
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.directionChange#useGear" value="true"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.directionChange#useGroup" value="false"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.directionChange#changeTime" value="0"/> <!-- powershuttle -->
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.directionChange#reverseGearIndex" value="1"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.directionChange#mrKeepCurrentGear" value="true"/>
+
+                <!-- we skip the snail group because all speeds are slower than 1kph -->
+                <!-- we skip the slow group because all speeds are slower than 3kph -->
+                <!-- the stickers seems wrong in the cab. When we get all the 8 gears in one range, and we apply a fixed ratio for another range, we can't get the right values for the 8 gears -->
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.groups#type" value="DEFAULT"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.groups#changeTime" value="0.8"/> <!-- not synchronized -->
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.groups.group(0)#name" value="M"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.groups.group(0)#ratio" value="0.301"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.groups.group(1)#name" value="H"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.groups.group(1)#ratio" value="1"/>
+
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(0)#defaultGear" value="True"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(0)#maxSpeed" value="9.70"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(1)#maxSpeed" value="11.2"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(2)#maxSpeed" value="13.3"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(3)#maxSpeed" value="16.9"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(4)#maxSpeed" value="19.5"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(5)#maxSpeed" value="22.4"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(6)#maxSpeed" value="26.8"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission.forwardGear(7)#maxSpeed" value="33.9"/>
+
+
+
+                <!-- ************************************************************************************************************************-->
+                <!-- Deutz TCD 4.1 -->
+                <set path="vehicle.motorized.consumerConfigurations.consumerConfiguration(0).consumer(0)#usage" value="26"/> <!-- Max fuel rate @maxPower -->
+                <set path="vehicle.motorized.consumerConfigurations.consumerConfiguration(0).consumer(1)#usage" value="1.56"/> <!-- 6% -->
+
+                <remove path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor" />
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#minRpm" value="800"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxRpm" value="2100"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#mrGovernorRpmRange" value="220"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#torqueScale" value="1"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxForwardSpeed" value="34"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxBackwardSpeed" value="34"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#brakeForce" value="3.5"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#ptoMotorRpmRatio" value="3.88"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(0)#rpm" value="800"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(0)#torque" value="0.410"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(1)#rpm" value="900"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(1)#torque" value="0.457"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(2)#rpm" value="1000"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(2)#torque" value="0.490"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(3)#rpm" value="1100"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(3)#torque" value="0.515"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(4)#rpm" value="1200"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(4)#torque" value="0.531"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(5)#rpm" value="1400"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(5)#torque" value="0.535"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(6)#rpm" value="1600"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(6)#torque" value="0.526"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(7)#rpm" value="1800"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(7)#torque" value="0.503"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(8)#rpm" value="1900"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(8)#torque" value="0.483"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(9)#rpm" value="2000"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(9)#torque" value="0.453"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(10)#rpm" value="2100"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(10)#torque" value="0.416"/>
+
+
+                <!-- gears levers -->
+                <remove path="vehicle.motorized.gearLevers.gearLever(0).state(0)" />
+                <set path="vehicle.motorized.gearLevers.gearLever(0).state(0)#group" value="2" />
+                <set path="vehicle.motorized.gearLevers.gearLever(0).state(1)#group" value="1" />
+
+                <!-- crazy wipers -->
+                <set path="vehicle.animations.animation(0).part(0)#endTime" value="1.0" />
+                <set path="vehicle.animations.animation(1).part(0)#endTime" value="1.0" />
+                <set path="vehicle.wipers.wiper(0).state(0)#animSpeed" value="0.65" />
+                <set path="vehicle.wipers.wiper(0).state(1)#animSpeed" value="0.65" />
+                <set path="vehicle.wipers.wiper(0).state(2)#animSpeed" value="0.8" />
+
+                <!-- power shuttle lever -->
+                <set path="vehicle.motorized.dashboards.dashboard(6)#displayType" value="ROT" />
+                <set path="vehicle.motorized.dashboards.dashboard(6)#valueType" value="movingDirection" />
+                <set path="vehicle.motorized.dashboards.dashboard(6)#node" value="leverDirectionSelector" />
+                <set path="vehicle.motorized.dashboards.dashboard(6)#minRot" value="0 18 0" />
+                <set path="vehicle.motorized.dashboards.dashboard(6)#maxRot" value="0 -18 0" />
+                <set path="vehicle.motorized.dashboards.dashboard(6)#doInterpolation" value="true" />
+                <set path="vehicle.motorized.dashboards.dashboard(6)#groups" value="MOTOR_ACTIVE" />
+
+                <remove path="vehicle.drivable.dashboards.dashboard(2)" />
+
+
+            </attributes>
+    </parentFile>
+
+</vehicle>

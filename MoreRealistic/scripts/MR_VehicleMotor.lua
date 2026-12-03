@@ -107,8 +107,8 @@ VehicleMotor.mrNew = function(vehicle, superFunc, minRpm, maxRpm, maxForwardSpee
     newMotor.mrTransmissionLugTime = 0
     newMotor.mrTransmissionLugMaxTime = 600
 
-    newMotor.mrTransmissionNeedShiftUpTime = 0
-    newMotor.mrTransmissionNeedShiftUpMaxTime = 400
+    --newMotor.mrTransmissionNeedShiftUpTime = 0
+    --newMotor.mrTransmissionNeedShiftUpMaxTime = 400
 
     newMotor.mrClutchSlippingTime = 4000 --max clutch slipping time
 
@@ -130,6 +130,8 @@ VehicleMotor.mrNew = function(vehicle, superFunc, minRpm, maxRpm, maxForwardSpee
 
     --newMotor.mrNewGearPrev1 = 0
     --newMotor.mrNewGearPrev2 = 0
+
+    newMotor.mrGearboxAvgAbsAccPedal = 0
 
     return newMotor
 
@@ -742,9 +744,9 @@ VehicleMotor.mrUpdateGear = function(self, acceleratorPedal, brakePedal, dt)
                                 if self:getUseAutomaticGroupShifting() and self.gearGroups ~= nil then
                                     local newGroup
                                     if self.gearChangeTime<=self.groupChangeTime then
-                                        newGear, newGroup = VehicleMotor.mrFindBestGearCombination(self, self.gear, self.currentGears, self.mrPreventAutoGearShiftTimer<=0, self.activeGearGroupIndex, self.gearGroups, self.mrPreventAutoGroupShiftTimer<=0, acceleratorPedal, dt)
+                                        newGear, newGroup = VehicleMotor.mrFindBestGearCombination(self, self.gear, self.currentGears, self.mrPreventAutoGearShiftTimer<=0, self.gearChangeTime, self.activeGearGroupIndex, self.gearGroups, self.mrPreventAutoGroupShiftTimer<=0, self.groupChangeTime, acceleratorPedal, dt)
                                     else
-                                        newGroup, newGear = VehicleMotor.mrFindBestGearCombination(self, self.activeGearGroupIndex, self.gearGroups, self.mrPreventAutoGroupShiftTimer<=0, self.gear, self.currentGears, self.mrPreventAutoGearShiftTimer<=0, acceleratorPedal, dt)
+                                        newGroup, newGear = VehicleMotor.mrFindBestGearCombination(self, self.activeGearGroupIndex, self.gearGroups, self.mrPreventAutoGroupShiftTimer<=0, self.groupChangeTime, self.gear, self.currentGears, self.mrPreventAutoGearShiftTimer<=0, self.gearChangeTime, acceleratorPedal, dt)
                                     end
                                     if newGroup~=self.activeGearGroupIndex then
                                         --do not wait to shift group
@@ -752,7 +754,7 @@ VehicleMotor.mrUpdateGear = function(self, acceleratorPedal, brakePedal, dt)
                                     end
 
                                 elseif self.mrPreventAutoGearShiftTimer<=0 then
-                                    newGear, _ = VehicleMotor.mrFindBestGearCombination(self, self.gear, self.currentGears, true, nil, nil, false, acceleratorPedal, dt)
+                                    newGear, _ = VehicleMotor.mrFindBestGearCombination(self, self.gear, self.currentGears, true, self.gearChangeTime, nil, nil, false, 0, acceleratorPedal, dt)
                                 end
                             end
                         end
@@ -1249,7 +1251,7 @@ VehicleMotor.getCanMotorRun = Utils.overwrittenFunction(VehicleMotor.getCanMotor
 -- MR = 20260827 - new function to select the "best" gear while moving. better handle semi-powershift gearboxes
 --
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gearbox1active, curGear2, gearbox2, gearbox2active, acceleratorPedal, dt)
+VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gearbox1active, gearbox1ChangeTime, curGear2, gearbox2, gearbox2active, gearbox2ChangeTime, acceleratorPedal, dt)
 
     --protection against stupid values
     if curGear1==0 then
@@ -1270,6 +1272,7 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
     local newGear1 = curGear1
     local newGear2 = curGear2
     local absAccPedal = math.abs(acceleratorPedal)
+    self.mrGearboxAvgAbsAccPedal = 0.99*self.mrGearboxAvgAbsAccPedal + 0.01*absAccPedal
     local accPedalIdle = absAccPedal<0.05
     --local rpmMargin = 2*self.gearRatio --the smaller the gear (high gear ratio), the greater the margin since we can loose more rpm at low speed than high speed during shifting time
     local maxRpmNotGoverned = self.maxRpm-self.vehicle.mrGovernorRange
@@ -1510,19 +1513,20 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
 
             if gearbox1active and curGear1<#gearbox1 and curGear1Sign==math.sign(gearbox1[curGear1+1].ratio) then
 
-                self.mrTransmissionNeedShiftUpTime = self.mrTransmissionNeedShiftUpTime + dt
-                if self.mrTransmissionNeedShiftUpTime>self.mrTransmissionNeedShiftUpMaxTime then
+                --self.mrTransmissionNeedShiftUpTime = self.mrTransmissionNeedShiftUpTime + dt
+                --if self.mrTransmissionNeedShiftUpTime>self.mrTransmissionNeedShiftUpMaxTime then
 
                     local reserve = 0
                     if ptoMode then
                         reserve = 0.05 --in pto mode, we want to be sure we have plenty power to shift up a gear
                     end
 
+                    local minPowerFx = 0.5 + 0.08*gearbox1ChangeTime/1000
 
                     local newGlobalRatio
                     local newEngineRpmTmp
                     local currentLoadFx = 1
-                    if absAccPedal<0.99 or electronicallyLimited then
+                    if self.mrGearboxAvgAbsAccPedal<0.9 or electronicallyLimited then
                         currentLoadFx = self.smoothedLoadPercentage
                     end
                     local currentPowerFx = self.torqueCurve:get(engineRpm)*engineRpm
@@ -1542,7 +1546,7 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
                                 newPowerFx = self.torqueCurve:get(newEngineRpmTmp)*newEngineRpmTmp
                                 local score
 
-                                if newPowerFx>=(0.5+reserve+0.5*currentLoadFx)*currentPowerFx then --powershift logic = shift up as soon as we get more power
+                                if newPowerFx>=(minPowerFx+reserve+0.5*currentLoadFx)*currentPowerFx then --powershift logic = shift up as soon as we get more power
 
                                     --we don't want too "harsh" shift up
                                     --Example : challenger MT665 going from 10 to 15th gear
@@ -1594,20 +1598,27 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
                         self.mrTransmissionLastShiftDirectionTimer = self.mrTransmissionLastShiftDirectionTime
                     end
 
-                end
+                --end
 
             elseif gearbox2active and curGear2<#gearbox2 and curGear2Sign==math.sign(gearbox2[curGear2+1].ratio) then
                 --gearbox2 is the "slower" gearbox => shift up logic here
-                self.mrTransmissionNeedShiftUpTime = self.mrTransmissionNeedShiftUpTime + dt
-                if self.mrTransmissionNeedShiftUpTime>self.mrTransmissionNeedShiftUpMaxTime then
+                --self.mrTransmissionNeedShiftUpTime = self.mrTransmissionNeedShiftUpTime + dt
+                --self.mrTransmissionNeedShiftUpAccPedalSum = self.mrTransmissionNeedShiftUpAccPedalSum + absAccPedal*dt
+                --if self.mrTransmissionNeedShiftUpTime>self.mrTransmissionNeedShiftUpMaxTime then
+
+                    --local avgAbsAccPedal = self.mrTransmissionNeedShiftUpAccPedalSum / self.mrTransmissionNeedShiftUpTime
+                    --self.mrTransmissionNeedShiftUpAccPedalSum = 0
+
                     local reserve = 0
                     if ptoMode then
                         reserve = 0.05 --in pto mode, we want to be sure we have plenty power to shift up a gear
                     end
 
+                    local minPowerFx = 0.5 + 0.08*gearbox2ChangeTime/1000
+
                     --only shift gear up when we get more power
                     local currentLoadFx = 1
-                    if absAccPedal<0.99 or electronicallyLimited then
+                    if self.mrGearboxAvgAbsAccPedal<0.9 or electronicallyLimited then
                         currentLoadFx = self.smoothedLoadPercentage
                     end
                     local currentPowerFx = self.torqueCurve:get(engineRpm)*engineRpm
@@ -1642,7 +1653,7 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
                                     newPowerFx = self.torqueCurve:get(0.9*newEngineRpmTmp)*0.9*newEngineRpmTmp --0.9 factor because this is the slow gearbox => we loose speed while shifting gear, the "landing" rpm will be lower than expected
                                     local score
 
-                                    if newPowerFx>=(0.55+reserve+0.5*currentLoadFx)*currentPowerFx then
+                                    if newPowerFx>=(minPowerFx+reserve+0.5*currentLoadFx)*currentPowerFx then
                                         if newEngineRpmTmp>=self.mrPowerBandMinRpm then
                                             score = 100 + i --10 + gearNumber => we want the highest gear possible to avoid shift up each gear if not required
                                         elseif newEngineRpmTmp>=self.mrMinEcoRpm then
@@ -1653,7 +1664,13 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
                                                 score = 10 + i
                                             end
                                         else
-                                            score = i --in case no "maxPowerBand" gear is found, no "ecoRpm" gear is found, we can take any gear, provided the new powerFx is greater than the current one
+                                            --in case no "maxPowerBand" gear is found, no "ecoRpm" gear is found, we can take any gear, provided the new powerFx is greater than the current one
+                                            local powerRatio = newPowerFx/math.max(1, currentPowerFx)
+                                            if powerRatio>5 then
+                                                score = i
+                                            else
+                                                score = powerRatio
+                                            end
                                         end
                                         if score>=bestScore then
                                             bestScore = score
@@ -1669,14 +1686,14 @@ VehicleMotor.mrFindBestGearCombination = function(self, curGear1, gearbox1, gear
                         end
                     end --end for
                     --end -- end bestScore==0
-                end
+                --end
 
             end --end gearbox2active
 
         end
 
     else
-        self.mrTransmissionNeedShiftUpTime = 0
+        --self.mrTransmissionNeedShiftUpTime = 0
     end
 
     return newGear1, newGear2

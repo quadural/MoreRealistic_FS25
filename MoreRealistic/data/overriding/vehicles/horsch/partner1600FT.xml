@@ -22,9 +22,9 @@
             <set path="vehicle.base.components.component(0)#centerOfMass" value="0 1.2 -0.05" />
 
             <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#mrLowerRotationOffset" value="0" />
-            <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#upperRotationOffset" value="5" />
+            <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#upperRotationOffset" value="10" />
             <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#lowerRotLimitScale" value="0 0 0" />
-            <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0).distanceToGround#lower" value = "0.65" />
+
 
             <set path="vehicle.powerConsumer#ptoRpm" value="432" />
             <set path="vehicle.powerConsumer#neededMaxPtoPower" value="10" /> <!-- hydraulics : air turbine -->
@@ -41,16 +41,16 @@
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(1).physics#mass" value="0.175"/>
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(0).physics#mrKeepMass" value="true"/>
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(1).physics#mrKeepMass" value="true"/>
-            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(0).physics#mrFrictionScale" value="0.5"/>
-            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(1).physics#mrFrictionScale" value="0.5"/>
+            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(0).physics#mrFrictionScale" value="0.15"/> <!-- steering of the tractor is too buggy when the implement is on the ground = limit the friction to avoid that -->
+            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(1).wheels.wheel(1).physics#mrFrictionScale" value="0.15"/>
 
             <!-- rollpack packer config -->
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(0).physics#mass" value="0.14"/>
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(1).physics#mass" value="0.14"/>
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(0).physics#mrKeepMass" value="true"/>
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(1).physics#mrKeepMass" value="true"/>
-            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(0).physics#mrFrictionScale" value="0.4"/>
-            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(1).physics#mrFrictionScale" value="0.4"/>
+            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(0).physics#mrFrictionScale" value="0.15"/> <!-- steering of the tractor is too buggy when the implement is on the ground = limit the friction to avoid that -->
+            <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(2).wheels.wheel(1).physics#mrFrictionScale" value="0.15"/>
 
             <!-- move support animation -->
             <set path="vehicle.animations.animation(0).part(9)#node" value = "supportColWithoutFrame01" />

@@ -10,10 +10,16 @@
         based on N75-150E would mean : 3812kg unladen, 1952kg front and 1860kg rear
         let's say about 4050kg with driver and fluid in game ("extended cab") => 52% front and 48% rear => 2110kg front and 1950kg rear
 
+        7500kg chassis
+        about 7m/s-2 deceleration
+        brakeforce = 7 * 7.5 / 4 / 2 = 6.56
+
     -->
 
     <parentFile xmlFilename="$data/vehicles/lizard/multiPurposeTruck/multiPurposeTruck.xml">
         <attributes>
+
+            <remove path="vehicle.motorized.brakeforce" />
 
             <set path="vehicle.base.components.component(0)#centerOfMass" value="0 0.7 0.33"/>
             <set path="vehicle.base.components.component(0)#mass" value="3500"/>
@@ -42,7 +48,7 @@
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#suspTravel" value="0.16"/>
             <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#suspTravel" value="0.16"/>
 
-            <set path="vehicle.motorized.consumerConfigurations.consumerConfiguration(0).consumer(0)#usage" value="34"/>
+            <set path="vehicle.motorized.consumerConfigurations.consumerConfiguration(0).consumer(0)#usage" value="33"/>
 
             <set path="vehicle.motorized.motorStartDuration" value="2000"/>
 
@@ -52,7 +58,7 @@
             <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#torqueScale" value="1.133"/>
             <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxForwardSpeed" value="108"/>
             <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxBackwardSpeed" value="15"/>
-            <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#brakeForce" value="7" />
+            <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#brakeForce" value="6.5" />
             <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#ptoMotorRpmRatio" value="5.09"/>
 
             <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#minRpm" value="800"/>

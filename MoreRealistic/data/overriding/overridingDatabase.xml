@@ -42,6 +42,7 @@
     <vehicle fileNameToOverride="data/vehicles/abi/waterTrailer550/waterTrailer550.xml">vehicles/abi/waterTrailer550.xml</vehicle>
     <vehicle fileNameToOverride="data/vehicles/abi/waterTrailer1600/waterTrailer1600.xml">vehicles/abi/waterTrailer1600.xml</vehicle>
     <vehicle fileNameToOverride="data/vehicles/lizard/mks8/mks8.xml">vehicles/lizard/mks8.xml</vehicle>
+    <vehicle fileNameToOverride="data/vehicles/lizard/mks32/mks32.xml">vehicles/lizard/mks32.xml</vehicle>
 
     <!-- cars -->
     <vehicle fileNameToOverride="data/vehicles/aprilia/rx125/rx125.xml">vehicles/aprilia/rx125.xml</vehicle>
@@ -294,6 +295,7 @@
     <vehicle fileNameToOverride="data/vehicles/zetor/crystal16045/crystal16045.xml">vehicles/zetor/crystal16045.xml</vehicle>
     <vehicle fileNameToOverride="data/vehicles/deutzFahr/series6C/series6C.xml">vehicles/deutzFahr/series6C.xml</vehicle>
     <vehicle fileNameToOverride="data/vehicles/same/virtus135RVShift/virtus135RVShift.xml">vehicles/same/virtus135RVShift.xml</vehicle>
+    <vehicle fileNameToOverride="data/vehicles/iseki/seriesTJW/seriesTJW.xml">vehicles/iseki/seriesTJW.xml</vehicle>
 
     <!-- trailers -->
     <vehicle fileNameToOverride="data/vehicles/brantner/tr34090/tr34090.xml">vehicles/brantner/tr34090.xml</vehicle>

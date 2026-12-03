@@ -95,7 +95,7 @@ end
 PowerConsumer.onLoad = Utils.appendedFunction(PowerConsumer.onLoad, PowerConsumer.mrOnLoad)
 
 
-PowerConsumer.mrGetForceMultiplier = function(self)
+PowerConsumer.mrGetForceMultiplier = function(self, toolCategory)
     --MR => if the field is already cultivated or ploughed = less force needed to pull a cultivator or plow or seeder or any ground implement
     --we try to determine the "test" point => 50cm in front of "all work area" ?
     --1. get the center of all working area WorkAreaType
@@ -156,7 +156,7 @@ PowerConsumer.mrGetForceMultiplier = function(self)
                 if growState==0 then
                     --nothing to do (example : my test map, when working the "grass" of the map - not field) -> no bonus
                 elseif growState==1 then --20260923 - growstate==1 means that it has just been seeded => the soil is "loosened"
-                    multiplier = multiplier * PowerConsumer.mrGetAlreadyWorkedDraftForceMultiplier(self.mrStoreCategory)
+                    multiplier = multiplier * PowerConsumer.mrGetAlreadyWorkedDraftForceMultiplier(toolCategory)
                 else
                     local fruitType = g_fruitTypeManager.indexToFruitType[fruitTypeIndex]
                     if fruitType and fruitType.allowsSeeding then -- we want to remove the "meadow" for example
@@ -167,7 +167,7 @@ PowerConsumer.mrGetForceMultiplier = function(self)
                             maxGrowState = math.max(maxGrowState, fruitType.minWheelDestructionState)
                         end
                         if growState<=maxGrowState then
-                            multiplier = multiplier * PowerConsumer.mrGetAlreadyWorkedDraftForceMultiplier(self.mrStoreCategory)
+                            multiplier = multiplier * PowerConsumer.mrGetAlreadyWorkedDraftForceMultiplier(toolCategory)
                         end
                     end
                 end
@@ -181,7 +181,7 @@ PowerConsumer.mrGetForceMultiplier = function(self)
                     local groundType = FieldGroundType.getTypeByValue(densityType)
                     if PowerConsumer.mrLoosenedFieldGroundType[groundType] then
                         --this is a field and groundType considered as already "loosen"
-                        multiplier = multiplier * PowerConsumer.mrGetAlreadyWorkedDraftForceMultiplier(self.mrStoreCategory)
+                        multiplier = multiplier * PowerConsumer.mrGetAlreadyWorkedDraftForceMultiplier(toolCategory)
                     end
                 end
             end
@@ -251,14 +251,14 @@ PowerConsumer.mrOnUpdate = function(self, superFunc, dt, isActiveForInput, isAct
                     local groundWetness = g_currentMission.environment.weather:getGroundWetness()
                     local toolCategory = self.mrPowerConsumerToolCategory or self.mrStoreCategory --we priorize self.mrPowerConsumerToolCategory
                     maxForce = maxForce*PowerConsumer.mrGetDraftForceMultiplier(toolCategory, self.lastSpeedReal*3600, groundWetness, self.mrPtoCurrentRpmRatio)
-                    local forceMultiplier = PowerConsumer.mrGetForceMultiplier(self)
+                    local forceMultiplier = PowerConsumer.mrGetForceMultiplier(self, toolCategory)
                     maxForce = maxForce*forceMultiplier
 
                     --update pto power factor
 
 
                     if spec.ptoRpm>0.001 then
-                        self.mrPtoPowerFx = PowerConsumer.mrGetPtoPowerMultiplier(self, self.mrStoreCategory, self.lastSpeedReal*3600, groundWetness, forceMultiplier)
+                        self.mrPtoPowerFx = PowerConsumer.mrGetPtoPowerMultiplier(self, toolCategory, self.lastSpeedReal*3600, groundWetness, forceMultiplier)
                     end
 
                     local frictionForce = spec.forceFactor * spd2d * self:getTotalMass(false) / (dt/1000)
