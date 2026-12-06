@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="115"> <!-- v1.25 -->
     <author>Dural</author>
-    <version>0.26.12.02</version>
+    <version>0.26.12.06</version>
     <multiplayer supported="true" />
     <title>
         <en>MoreRealistic game engine</en>
@@ -33,5 +33,11 @@
             <fr>Rétablissement du véhicle</fr>
         </text>
     </l10n>
+
+    <vehicleTypes>
+        <type name="mrDrivableMixerWagon" parent="drivableMixerWagon" filename="$dataS/scripts/vehicles/Vehicle.lua">
+            <specialization name="powerConsumer" />
+        </type>
+    </vehicleTypes>
 
 </modDesc>

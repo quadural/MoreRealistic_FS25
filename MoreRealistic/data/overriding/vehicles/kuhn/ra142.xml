@@ -3,7 +3,7 @@
 
 <MR>true</MR>
 
-<mrMixerWagon idlePower="5" mixingPowerFx="0.7" unloadingPower="0" /> <!-- no additionnal power when unloading -->
+<mrMixerWagon idlePower="5" mixingPowerFx="0.7" unloadingPower="0" animationNodeIndices="1" /> <!-- no additionnal power when unloading -->
 
 
 

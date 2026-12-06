@@ -2,9 +2,28 @@ MixerWagon.mrLoadMrValues = function(self, xmlFile)
 
     self.mrIsMrMixerWagon = hasXMLProperty(xmlFile, "vehicle.mrMixerWagon")
     if self.mrIsMrMixerWagon then
-        self.mrIsMrMixerWagonIdlePower = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#idlePower") or 5
-        self.mrIsMrMixerWagonMixingPowerFx = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#mixingPowerFx") or 1
-        self.mrIsMrMixerWagonUnloadingPower = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#unloadingPower") or 0
+        self.mrMixerWagonIdlePower = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#idlePower") or 5
+        self.mrMixerWagonMixingPowerFx = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#mixingPowerFx") or 1
+        self.mrMixerWagonUnloadingPower = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#unloadingPower") or 0
+        self.mrMixerWagonLoadingArmBaleTriggerIndex = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#loadingArmBaleTriggerIndex")
+        self.mrMixerWagonLoadingArmBaleTriggerPower = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#loadingArmBaleTriggerPower") or 20
+        self.mrMixerWagonLoadingArmShovelPower = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#loadingArmShovelPower") or 30
+        self.mrMixerWagonMixingRotorRPM = getXMLFloat(xmlFile, "vehicle.mrMixerWagon#mixingRotorRPM") --only for moving fill plane, overrides the rpm from the "animationNodes". Set this to 0 to disable the effect
+        local rawIndices = getXMLString(xmlFile, "vehicle.mrMixerWagon#animationNodeIndices") --if nothing provided, the fill plane effect is centered
+
+        if rawIndices ~= nil and rawIndices ~= "" then
+            local indices = {}
+            -- Parse space-separated numbers (e.g., "1 2") into a Lua table { 1, 2 }
+            for numStr in string.gmatch(rawIndices, "%d+") do
+                table.insert(indices, tonumber(numStr))
+            end
+
+            if #indices > 0 then
+                self.mrMixerWagonVisualXmlIndices = indices
+            end
+        end
+
+
     end
 
 end
@@ -24,13 +43,23 @@ MixerWagon.mrGetActiveConsumedPtoPower = function(self)
 
         self.mrPowerConsumerForcePtoRpm = true
 
-        neededPower = self.mrIsMrMixerWagonIdlePower
+        neededPower = self.mrMixerWagonIdlePower
 
         if isDischarging then
-            neededPower = neededPower + self.mrIsMrMixerWagonUnloadingPower
+            neededPower = neededPower + self.mrMixerWagonUnloadingPower
         end
 
-        local mixingPower = self.mrIsMrMixerWagonMixingPowerFx * 6 * math.pow(MixerWagon.mrGetContentMass(spec), 0.9)
+        local mixingPower = self.mrMixerWagonMixingPowerFx * 6 * math.pow(MixerWagon.mrGetContentMass(spec), 0.9)
+
+        if self.mrMixerWagonLoadingArmBaleTriggerIndex~=nil then
+            if MixerWagon.mrIsBaleTriggerInUse(self, self.mrMixerWagonLoadingArmBaleTriggerIndex) then
+                neededPower = neededPower + self.mrMixerWagonLoadingArmBaleTriggerPower
+            end
+        end
+
+        if self.mrMixerWagonLoadingArmShovelPower>0 and MixerWagon.mrIsShovelInUse(self) then
+            neededPower = neededPower + self.mrMixerWagonLoadingArmShovelPower
+        end
 
         neededPower = neededPower + mixingPower
 
@@ -39,15 +68,6 @@ MixerWagon.mrGetActiveConsumedPtoPower = function(self)
     return neededPower
 
 end
-
-
-
-
-
-
-
-
-
 
 
 
@@ -265,6 +285,11 @@ MixerWagon.onUpdate = function(self, dt, isActiveForInput, isActiveForInputIgnor
 
             spec.fillEffectsState = state
         end
+
+        if self.mrMixerWagonMixingRotorRPM==nil or self.mrMixerWagonMixingRotorRPM>0 then
+            MixerWagon.mrUpdateMovingFillPlane(self, dt, self.mrMixerWagonMixingRotorRPM, self.mrMixerWagonVisualXmlIndices) --20261206 = moving effect of the fillplane while mixing
+        end
+
     end
 end
 
@@ -422,3 +447,355 @@ MixerWagon.mrOnTurnedOn = function(self)
     end
 end
 MixerWagon.onTurnedOn = Utils.appendedFunction(MixerWagon.onTurnedOn, MixerWagon.mrOnTurnedOn)
+
+--
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--
+-- MR : check if a given baleTrigger (identified by its xml index) is in use (example : front feeding arm trigger of a self propelled mixer wagon)
+--
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MixerWagon.mrIsBaleTriggerInUse = function(self, baleTriggerIndex)
+
+    --only works on server side
+    local spec = self.spec_mixerWagon
+    if spec ~= nil and spec.baleTriggers ~= nil then
+        local baleTrigger = spec.baleTriggers[baleTriggerIndex]
+
+        if baleTrigger ~= nil and next(baleTrigger.balesInTrigger) ~= nil then
+            -- check if the trigger needs the vehicle to be turned on
+            if baleTrigger.needsSetIsTurnedOn and not self:getIsTurnedOn() then
+                return false
+            end
+
+            -- check if there is some remaining space in the wagon
+            if self:getFillUnitFreeCapacity(spec.fillUnitIndex) > 0 then
+                return true
+            end
+        end
+    end
+
+    return false
+
+end
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--
+-- MR : check if a shovel is in use
+--
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+MixerWagon.mrIsShovelInUse = function(self)
+    if self.getIsShovelEffectState ~= nil then
+        local isActive, _ = self:getIsShovelEffectState()
+        return isActive
+    end
+    return false
+end
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--
+-- MR : visual moving effect of the fill plane / fill volume while mixing
+--
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+--- Updates the dynamic FillVolume vertex deformation based on auger RPM and target animationNode indices
+-- @param float dt Delta time in milliseconds
+-- @param float rpm Optional auger rotation speed in RPM (falls back to animationNode rotSpeed, then 25 RPM if nil)
+-- @param table animationNodeIndices Optional list of 1-based mixAnimationNodes indices (falls back to XML or single centered rotor)
+MixerWagon.mrUpdateMovingFillPlane = function(self, dt, rpm, animationNodeIndices)
+    if not self.isClient then
+        return
+    end
+
+    local specMixer = self.spec_mixerWagon
+    local specFillUnit = self.spec_fillUnit
+    local specFillVolume = self.spec_fillVolume
+    if specMixer == nil or specFillUnit == nil or specFillVolume == nil then
+        return
+    end
+
+    local fillUnitIndex = specMixer.fillUnitIndex
+    local fillUnit = specFillUnit.fillUnits[fillUnitIndex]
+    if fillUnit == nil then
+        return
+    end
+
+    if self.mrMixerVisualState == nil then
+        self.mrMixerVisualState = {
+            angle = 0,
+            volumeData = nil,
+            cachedIndicesKey = nil,
+            volumeCenterX = 0.0,
+            volumeCenterZ = 0.0,
+            rotors = { { x = 0.0, z = 0.0, isHorizontal = false } },
+            rotorOffsets = {},
+            xmlRpm = nil
+        }
+
+        if specFillVolume.volumes ~= nil then
+            for _, volume in ipairs(specFillVolume.volumes) do
+                if volume.fillUnitIndex == fillUnitIndex and volume.volume ~= nil then
+                    self.mrMixerVisualState.volumeData = volume
+                    self.mrMixerVisualState.volumeCenterX, self.mrMixerVisualState.volumeCenterZ = MixerWagon.mrGetFillVolumeCenter(self, volume)
+                    break
+                end
+            end
+        end
+    end
+
+    local state = self.mrMixerVisualState
+    local volumeData = state.volumeData
+    if volumeData == nil or volumeData.volume == nil or fillPlaneAdd == nil then
+        return
+    end
+
+    local tipState = self:getTipState()
+    local isTurnedOn = self:getIsTurnedOn()
+    local isDischarging = tipState == Trailer.TIPSTATE_OPENING or tipState == Trailer.TIPSTATE_OPEN
+
+    if fillUnit.fillLevel <= 0 or not (specMixer.activeTimer > 0 or isTurnedOn or isDischarging) then
+        return
+    end
+
+    local targetIndices = animationNodeIndices
+    local hasExplicitIndices = (targetIndices ~= nil and #targetIndices > 0)
+    local indicesKey = hasExplicitIndices and table.concat(targetIndices, ",") or "DEFAULT_CENTER"
+
+    if state.cachedIndicesKey ~= indicesKey then
+        state.cachedIndicesKey = indicesKey
+
+        if hasExplicitIndices then
+            state.rotors, state.xmlRpm = MixerWagon.mrGetRotorsFromIndices(self, volumeData.volume, targetIndices)
+        else
+            -- Fallback: single vertical rotor centered in the middle of the FillVolume tub
+            state.rotors = { { x = state.volumeCenterX, z = state.volumeCenterZ, isHorizontal = false } }
+            state.xmlRpm = nil
+        end
+
+        -- Generate phase and slight speed variance per rotor
+        state.rotorOffsets = {}
+        for i = 1, #state.rotors do
+            if i == 1 then
+                state.rotorOffsets[i] = {
+                    phase = 0.0,
+                    speedMult = 1.0,
+                    radiusScale = 1.0
+                }
+            else
+                state.rotorOffsets[i] = {
+                    phase = 0.8 + math.random() * 4.6,
+                    speedMult = 0.92 + math.random() * 0.16,
+                    radiusScale = 0.85 + math.random() * 0.25
+                }
+            end
+        end
+    end
+
+    local currentRpm = rpm or state.xmlRpm or 25.0
+    if currentRpm <= 0 then
+        return
+    end
+
+    local rotors = state.rotors
+    local numRotors = #rotors
+    local volumeNode = volumeData.volume
+    local dtSeconds = dt * 0.001
+    local angularVelocity = (currentRpm / 60.0) * (2.0 * math.pi)
+    state.angle = state.angle + (angularVelocity * dtSeconds)
+
+    local patchSize = 0.7
+    local halfPatch = patchSize * 0.5
+    local d1x, d1y, d1z = localDirectionToWorld(volumeNode, patchSize, 0, 0)
+    local d2x, d2y, d2z = localDirectionToWorld(volumeNode, 0, 0, patchSize)
+
+    local shiftAmount = (160.0 / math.max(1, numRotors * 0.7)) * (currentRpm / 25.0) * dtSeconds
+
+    for i, rotor in ipairs(rotors) do
+        local offsetData = state.rotorOffsets[i] or { phase = 0, speedMult = 1.0, radiusScale = 1.0 }
+        local direction = (i % 2 == 1) and 1.0 or -1.0
+        local rotorAngle = (state.angle * offsetData.speedMult * direction) + offsetData.phase
+
+        if rotor.isHorizontal then
+            -- Ignore the animationNode's front bearing position; center the waves along the FillVolume tub
+            local centerX = state.volumeCenterX
+            local centerZ = state.volumeCenterZ
+            local zSlices = { centerZ - 1.1, centerZ, centerZ + 1.1 }
+            local sliceShift = shiftAmount / #zSlices
+
+            for s, sliceZ in ipairs(zSlices) do
+                local slicePhase = rotorAngle + (s * 1.35)
+                local liftX = math.sin(slicePhase) * 0.40 * offsetData.radiusScale
+                local rollZ = math.cos(slicePhase) * 0.30
+
+                local xA, yA, zA = localToWorld(volumeNode, (centerX + liftX) - halfPatch, 0, (sliceZ + rollZ) - halfPatch)
+                local xB, yB, zB = localToWorld(volumeNode, (centerX - liftX) - halfPatch, 0, (sliceZ - rollZ) - halfPatch)
+
+                fillPlaneAdd(volumeNode, sliceShift, xA, yA, zA, d1x, d1y, d1z, d2x, d2y, d2z)
+                fillPlaneAdd(volumeNode, -sliceShift, xB, yB, zB, d1x, d1y, d1z, d2x, d2y, d2z)
+            end
+        else
+            -- Vertical auger: localized circular wave around the rotor's actual (x, z) position
+            local baseX = rotor.x or state.volumeCenterX
+            local baseZ = rotor.z or state.volumeCenterZ
+            local orbitRadiusX = 0.35 * offsetData.radiusScale
+            local orbitRadiusZ = 0.35 * offsetData.radiusScale
+            local offsetX = math.sin(rotorAngle) * orbitRadiusX
+            local offsetZ = math.cos(rotorAngle) * orbitRadiusZ
+
+            local xA, yA, zA = localToWorld(volumeNode, (baseX + offsetX) - halfPatch, 0, (baseZ + offsetZ) - halfPatch)
+            local xB, yB, zB = localToWorld(volumeNode, (baseX - offsetX) - halfPatch, 0, (baseZ - offsetZ) - halfPatch)
+
+            fillPlaneAdd(volumeNode, shiftAmount, xA, yA, zA, d1x, d1y, d1z, d2x, d2y, d2z)
+            fillPlaneAdd(volumeNode, -shiftAmount, xB, yB, zB, d1x, d1y, d1z, d2x, d2y, d2z)
+        end
+    end
+
+    if getHasShaderParameter(volumeNode, "uvOffset") then
+        volumeData.uvPosition[1] = volumeData.uvPosition[1] + (currentRpm * 0.001) * dtSeconds
+        setShaderParameter(volumeNode, "uvOffset", volumeData.uvPosition[1], volumeData.uvPosition[2], volumeData.uvPosition[3], 0, false)
+    end
+end
+
+
+
+
+--- Resolves rotor Z-positions and average RPM from specific mixAnimationNodes indices
+-- @param table vehicle Vehicle instance
+-- @param integer volumeNode The FillVolume mesh node
+-- @param table animationNodeIndices List of 1-based indices in spec_mixerWagon.mixAnimationNodes (e.g., { 1, 2 })
+-- @return table rotorZPositions List of local Z coordinates relative to volumeNode
+-- @return float detectedRpm Average RPM read from the specified nodes (or nil if none)
+MixerWagon.mrGetRotorsFromIndices = function(vehicle, volumeNode, animationNodeIndices)
+    local specMixer = vehicle.spec_mixerWagon
+    if specMixer == nil or specMixer.mixAnimationNodes == nil or volumeNode == nil or animationNodeIndices == nil then
+        return { { z = 0.0, isHorizontal = false } }, nil
+    end
+
+    local rotors = {}
+    local totalRpm = 0
+    local rpmCount = 0
+
+    for _, index in ipairs(animationNodeIndices) do
+        local animNode = specMixer.mixAnimationNodes[index]
+        if animNode ~= nil then
+            local foundValidNode = false
+
+            -- Detect whether this rotor spins horizontally (X-axis = 1 or Z-axis = 3) or vertically (Y-axis = 2)
+            local isHorizontal = false
+            if animNode.rotAxis == 1 or animNode.rotAxis == 3 then
+                isHorizontal = true
+            elseif type(animNode.rotSpeed) == "table" then
+                local rx = math.abs(animNode.rotSpeed[1] or 0)
+                local ry = math.abs(animNode.rotSpeed[2] or 0)
+                local rz = math.abs(animNode.rotSpeed[3] or 0)
+                if math.max(rx, rz) > ry then
+                    isHorizontal = true
+                end
+            end
+
+            if type(animNode.nodes) == "table" then
+                for nodeId, _ in pairs(animNode.nodes) do
+                    if type(nodeId) == "number" and entityExists(nodeId) then
+                        local wx, wy, wz = getWorldTranslation(nodeId)
+                        local _, _, lz = worldToLocal(volumeNode, wx, wy, wz)
+                        table.insert(rotors, { z = lz, isHorizontal = isHorizontal })
+                        foundValidNode = true
+                    end
+                end
+            elseif type(animNode.node) == "number" and entityExists(animNode.node) then
+                local wx, wy, wz = getWorldTranslation(animNode.node)
+                local _, _, lz = worldToLocal(volumeNode, wx, wy, wz)
+                table.insert(rotors, { z = lz, isHorizontal = isHorizontal })
+                foundValidNode = true
+            end
+
+            if foundValidNode then
+                local speedRadPerMs = 0
+                if type(animNode.rotSpeed) == "number" then
+                    speedRadPerMs = math.abs(animNode.rotSpeed)
+                elseif type(animNode.rotSpeed) == "table" then
+                    speedRadPerMs = math.max(
+                        math.abs(animNode.rotSpeed[1] or 0),
+                        math.abs(animNode.rotSpeed[2] or 0),
+                        math.abs(animNode.rotSpeed[3] or 0)
+                    )
+                end
+
+                if speedRadPerMs > 0 then
+                    local rpm = (speedRadPerMs * 1000.0 / (2.0 * math.pi)) * 60.0
+                    totalRpm = totalRpm + rpm
+                    rpmCount = rpmCount + 1
+                end
+            end
+        end
+    end
+
+    if #rotors == 0 then
+        table.insert(rotors, { z = 0.0, isHorizontal = false })
+    end
+
+    local detectedRpm = (rpmCount > 0) and (totalRpm / rpmCount) or nil
+    return rotors, detectedRpm
+end
+
+
+
+--- Helper to find the true geometric center (local X, Z) of the FillVolume tub
+MixerWagon.mrGetFillVolumeCenter = function(vehicle, volumeData)
+    if volumeData == nil or volumeData.volume == nil then
+        return 0.0, 0.0
+    end
+
+    local volumeNode = volumeData.volume
+
+    -- Method 1: getShapeBoundingSphere returns coordinates in baseNode's LOCAL space
+    if volumeData.baseNode ~= nil and entityExists(volumeData.baseNode) and getShapeBoundingSphere ~= nil then
+        local lx, ly, lz, radius = getShapeBoundingSphere(volumeData.baseNode)
+        if lx ~= nil and radius ~= nil and radius > 0.01 then
+            -- Convert from baseNode local -> world -> volumeNode local (handles any parent offset safely)
+            local wx, wy, wz = localToWorld(volumeData.baseNode, lx, ly, lz)
+            local vx, _, vz = worldToLocal(volumeNode, wx, wy, wz)
+            return vx, vz
+        end
+    end
+
+    -- Method 2: Average the positions of loadInfos / unloadInfos attached to this fillUnit
+    local specFillVolume = vehicle.spec_fillVolume
+    if specFillVolume ~= nil then
+        local sumX, sumZ, count = 0.0, 0.0, 0
+        local infoLists = { specFillVolume.loadInfos, specFillVolume.unloadInfos }
+
+        for _, infoList in ipairs(infoLists) do
+            if infoList ~= nil then
+                for _, info in ipairs(infoList) do
+                    if info.fillUnitIndex == volumeData.fillUnitIndex and info.nodes ~= nil then
+                        for _, nodeData in ipairs(info.nodes) do
+                            if nodeData.node ~= nil and entityExists(nodeData.node) then
+                                local wx, wy, wz = getWorldTranslation(nodeData.node)
+                                local vx, _, vz = worldToLocal(volumeNode, wx, wy, wz)
+                                sumX = sumX + vx
+                                sumZ = sumZ + vz
+                                count = count + 1
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        if count > 0 then
+            return sumX / count, sumZ / count
+        end
+    end
+
+    return 0.0, 0.0
+end
+
+
+
+
+
+

@@ -3,7 +3,7 @@
 
 <MR inlineAxleNumber="2">true</MR>
 
-<mrMixerWagon idlePower="6" mixingPowerFx="1" unloadingPower="5" />
+<mrMixerWagon idlePower="6" mixingPowerFx="1" unloadingPower="5" animationNodeIndices="1 2" />
 
 
 

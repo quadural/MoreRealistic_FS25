@@ -566,3 +566,6 @@ fix bug : air consumption when going at more than 7.2kph in reverse ("manual dir
 202612XX    - add Iseki TJW1233
             - add Lizard MKS32 (food grade tanker semi trailer)
             - Improved autoshift logic
+            - Faresin PF2.26 (self-propelled mixer wagon)
+            - Visual moving effect for mixer wagons while mixing
+            - Kuhn SPF Intense 25.2 CL (self-propelled mixer wagon)

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<vehicle type="drivableMixerWagon" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../../shared/xml/schema/vehicle.xsd">
+
+
+    <MR>true</MR>
+
+    <mrMixerWagon idlePower="20" mixingPowerFx="1" unloadingPower="5" loadingArmBaleTriggerIndex="2" loadingArmBaleTriggerPower="90" loadingArmShovelPower="120" animationNodeIndices="1 2" /> <!-- idle power = rotor and front arm always active -->
+    <mrTransmission isHydrostatic="true" minRpmWanted="1200" maxRpmWanted="1800" powerRatio="0.85" />
+
+    <!--
+
+        vertical mixer (2 rotors)
+        about 60KW max PTO use (mixer)
+
+        base weight = 17000kg. In game weight with full fluid and driver = 17350kg
+
+        rotor speed = hydrostatic 5 to 50rpm
+
+        brakes = 19t @6m/s-2 => 19 * 6 / 4 / 2 = 14.25
+
+        IRL : the feeding arm speed (ton per minutes) is really slower than what we get in game (more than one minute for a round bale for example)
+
+    -->
+
+    <parentFile xmlFilename="$data/vehicles/faresin/pf226/pf226.xml">
+            <attributes>
+
+                <remove path="vehicle.motorized.brakeForce" />
+
+
+
+                <set path="vehicle.base.components.component(0)#centerOfMass" value="0 1.3 -0.2"/>
+                <set path="vehicle.base.components.component(0)#mass" value="16680"/>
+
+
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#damper" value="10"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#damper" value="10"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#damper" value="10"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#damper" value="10"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#spring" value="120"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#spring" value="120"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#spring" value="120"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#spring" value="120"/>
+
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#suspTravel" value="0.12"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#suspTravel" value="0.12"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#suspTravel" value="0.12"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#suspTravel" value="0.12"/>
+
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#initialCompression" value="30"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#initialCompression" value="30"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#initialCompression" value="30"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#initialCompression" value="30"/>
+
+
+                <!-- gsVehicleAnalyze fix -->
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(0).physics#restLoad" value="4.35"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(1).physics#restLoad" value="4.35"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(2).physics#restLoad" value="4.35"/>
+                <set path="vehicle.wheels.wheelConfigurations.wheelConfiguration(0).wheels.wheel(3).physics#restLoad" value="4.35"/>
+                <!-- end gsVehicleAnalyze -->
+
+                <!-- differentials -->
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(0)#maxSpeedRatio" value="1.3" />
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(1)#maxSpeedRatio" value="1.3" />
+                <set path="vehicle.motorized.differentialConfigurations.differentialConfiguration.differentials.differential(2)#maxSpeedRatio" value="1.3" />
+
+
+                <!-- engine and transmission -->
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#minForwardGearRatio" value="16.3"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#minBackwardGearRatio" value="35"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#maxForwardGearRatio" value="1000"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).transmission#maxBackwardGearRatio" value="1000"/>
+
+                <!-- ************************************************************************************************************************-->
+                <!-- FPT N67 151KW -->
+                <set path="vehicle.motorized.consumerConfigurations.consumerConfiguration(0).consumer(0)#usage" value="41"/> <!-- Max fuel rate @maxPower -->
+
+                <remove path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor" />
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#minRpm" value="800"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxRpm" value="2200"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#mrGovernorRpmRange" value="120"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#torqueScale" value="1"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxForwardSpeed" value="42"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#maxBackwardSpeed" value="18"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#brakeForce" value="14"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#ptoMotorRpmRatio" value="3.52"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor#mrEngineBrakingFx" value="1"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(0)#rpm" value="800"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(0)#torque" value="0.720"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(1)#rpm" value="1000"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(1)#torque" value="0.825"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(2)#rpm" value="1350"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(2)#torque" value="0.920"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(3)#rpm" value="1500"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(3)#torque" value="0.940"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(4)#rpm" value="1620"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(4)#torque" value="0.930"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(5)#rpm" value="1700"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(5)#torque" value="0.915"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(6)#rpm" value="1800"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(6)#torque" value="0.875"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(7)#rpm" value="1970"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(7)#torque" value="0.795"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(8)#rpm" value="2100"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(8)#torque" value="0.725"/>
+
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(9)#rpm" value="2200"/>
+                <set path="vehicle.motorized.motorConfigurations.motorConfiguration(0).motor.torque(9)#torque" value="0.656"/>
+
+                <!-- wiper front -->
+                <set path="vehicle.animations.animation(0).part(0)#tangentType" value="spline" />
+                <set path="vehicle.wipers.wiper(0).state(2)#animSpeed" value="1.5" />
+
+                <!-- wiper side -->
+                <set path="vehicle.animations.animation(1).part(0)#tangentType" value="spline" />
+                <set path="vehicle.wipers.wiper(1).state(2)#animSpeed" value="1.5" />
+
+                <!-- wiper top -->
+                <set path="vehicle.animations.animation(2).part(0)#tangentType" value="spline" />
+                <set path="vehicle.wipers.wiper(2).state(2)#animSpeed" value="1.45" />
+
+
+                <!--discharge rate -->
+                <set path="vehicle.dischargeable.dischargeNode(0)#emptySpeed" value="250" /> <!-- IRL, it would take between 3 and 5min to fully discharge the wagon -->
+                <set path="vehicle.dischargeable.dischargeNode(1)#emptySpeed" value="250" />
+
+                <set path="vehicle.mixerWagon.mixAnimationNodes.animationNode(0)#rotSpeed" value="180" /> <!-- xml param = degree per s. 30 rpm = 180 degrees per second -->
+                <set path="vehicle.mixerWagon.mixAnimationNodes.animationNode(1)#rotSpeed" value="180" />
+
+                <set path="vehicle.mixerWagon#mixingTime" value="30" /> <!-- 30s minimum mixing time -->
+                <set path="vehicle.mixerWagon.baleTriggers.baleTrigger(1)#pickupSpeed" value="250" /> <!-- loading arm feeding speed -->
+
+                <!-- fill center of mass -->
+                <set path="vehicle.fillUnit.fillUnitConfigurations.fillUnitConfiguration(0).fillUnits.fillUnit(0)#mrCenterOfMass" value="0 2.2 -0.45"/>
+
+                <!-- add missing power consumption from the base game -->
+                <!-- we have to change the vehicle type right above since the base game "drivableMixerWagon" doesn' inherit from the PowerConsumer spec contrary too all other self-propelled vehicles like harvesters -->
+                <set path="vehicle#type" value="mrDrivableMixerWagon" />
+                <set path="vehicle.powerConsumer#ptoRpm" value="540" />
+
+                <!-- fix broken fillLevel display (we want to see kilos, not liters -->
+                <set path="vehicle.fillUnit.fillUnitConfigurations.fillUnitConfiguration(0).fillUnits.fillUnit(0).dashboard#valueType" value="mrFillMass" />
+
+                <!-- shovel speed = faster than baletrigger of the feeding arm -->
+                <set path="vehicle.shovel.shovelNode#fillLitersPerSecond" value="370" />
+
+            </attributes>
+    </parentFile>
+
+</vehicle>

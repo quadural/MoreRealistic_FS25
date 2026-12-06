@@ -5,7 +5,7 @@
 
 <mrSuspension referenceMass="33000" />
 
-<mrMixerWagon idlePower="9" mixingPowerFx="1" unloadingPower="7" />
+<mrMixerWagon idlePower="9" mixingPowerFx="1" unloadingPower="7" animationNodeIndices="1 2 3" />
 
 
 
