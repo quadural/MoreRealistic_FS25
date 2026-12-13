@@ -5,6 +5,8 @@
 
     <mrSuspension referenceMass="25000" />
 
+    <mrTrailer ptoPowerMin="4" ptoPowerPerTon="1.6" /> <!-- only works if ptoRpm is defined -->
+
     <!--
         same chassis than TDK301RA, only the trailer body is different
 
@@ -62,6 +64,9 @@
 
             <!-- steering axle speed limit -->
             <set path="vehicle.attachable.steeringAxleAngleScale#endSpeed" value="30" />
+
+            <!-- add power consumption while tipping -->
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
 
         </attributes>

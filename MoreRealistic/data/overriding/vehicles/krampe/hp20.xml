@@ -5,6 +5,8 @@
 
     <mrSuspension referenceMass="30000" />
 
+    <mrTrailer ptoPowerMin="6" ptoPowerPerTon="2.1" /> <!-- only works if ptoRpm is defined -->
+
     <!--
         water volume = 12.1m3
         transport volume 15.3m3 (ISO 7546)
@@ -74,6 +76,9 @@
 
             <!-- drawbar -->
             <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#lowerRotLimitScale" value="1 1 1" />
+
+            <!-- add power consumption while tipping -->
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
         </attributes>
     </parentFile>

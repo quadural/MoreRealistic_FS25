@@ -5,6 +5,8 @@
 
     <mrSuspension referenceMass="24000" />
 
+    <mrTrailer ptoPowerMin="4" ptoPowerPerTon="1.6" /> <!-- only works if ptoRpm is defined -->
+
     <!--
 
         about 6600kg empty weight with 385/65r22.5
@@ -15,7 +17,7 @@
 
     -->
 
-    <mrManureSpreader idlePower="3" powerFx="2.5" maxLiterPerSecond="80" /> <!-- less output than dedicated manure spreader -->
+    <mrManureSpreader idlePower="4" powerFx="2.5" maxLiterPerSecond="80" /> <!-- less output than dedicated manure spreader -->
 
 
 
@@ -90,7 +92,6 @@
 
             <!-- manure spreader unit opening door speed -->
             <set path="vehicle.foldable.foldingConfigurations.foldingConfiguration(1).foldingParts.foldingPart(0)#speedScale" value="0.6" />
-
 
         </attributes>
     </parentFile>

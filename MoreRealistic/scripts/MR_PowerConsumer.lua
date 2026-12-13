@@ -607,6 +607,10 @@ PowerConsumer.mrUpdatePtoPower = function(self, dt)
                 neededPtoPower = minPower + consumingLoad * (spec.neededMaxPtoPower - spec.neededMinPtoPower)
             end
 
+            if self.mrIsMrTrailer then--mr trailer
+                neededPtoPower = neededPtoPower + Trailer.mrGetActiveConsumedPtoPower(self)
+            end
+
             --20250618 - add wood crusher
             if self.mrWoodCrusherPowerConsumption~=nil then
                 neededPtoPower = neededPtoPower + self.mrWoodCrusherPowerConsumption

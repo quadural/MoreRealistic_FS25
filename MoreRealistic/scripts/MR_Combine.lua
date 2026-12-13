@@ -13,6 +13,7 @@ Combine.mrLoadMrValues = function(self, xmlFile)
         self.mrCombineThreshingPowerFx = getXMLFloat(xmlFile, "vehicle.mrCombine#threshingPowerFx") or 1
         self.mrCombineSpotRate = getXMLFloat(xmlFile, "vehicle.mrCombine#irlSpotTonPerHour") or 0 --autocomputed from motor peakPower in "vehicleMotor if 0"
         self.mrCombineSpeedLimitMax = getXMLFloat(xmlFile, "vehicle.mrCombine#maxFieldThreshingSpeed") or 15
+        self.mrCombineStrawFx = getXMLFloat(xmlFile, "vehicle.mrCombine#strawFx") or 1
         self.mrCombineSpeedLimit = 999
         self.mrCombineLastTonsPerHour = 0
         self.mrCombineLastTonsPerHourAvg = 0
@@ -239,12 +240,36 @@ Combine.mrAddCutterArea = function(self, superFunc, area, liters, inputFruitType
         liters = liters * 0.85
     end
 
+    local slot, prevLiters, prevInputLiters
+
     if self.mrIsMrCombine then
         --we want to store the number of liters threshed by "frame"
         self.mrCombineLastLitersThreshed = self.mrCombineLastLitersThreshed + liters
+        --taking into account the strawFx parameter (example : more straw for a straw walker combine compared to a rotary one)
+        if self.mrCombineStrawFx~=1 then
+            local spec = self.spec_combine
+            if spec.processing ~= nil then
+                local inputBuffer = spec.processing.inputBuffer
+                slot = inputBuffer.buffer[inputBuffer.fillIndex]
+                if slot ~= nil then
+                    prevLiters = slot.liters
+                    prevInputLiters = slot.inputLiters
+                end
+            end
+        end
     end
 
-    return superFunc(self, area, liters, inputFruitType, outputFillType, strawRatio, farmId, cutterLoad)
+    local result =  superFunc(self, area, liters, inputFruitType, outputFillType, strawRatio, farmId, cutterLoad)
+
+    if slot~=nil then
+        local addedLiters = slot.liters - prevLiters
+        if addedLiters > 0 then
+            slot.liters = prevLiters + (addedLiters * self.mrCombineStrawFx)
+            slot.inputLiters = prevInputLiters + ((slot.inputLiters - prevInputLiters) * self.mrCombineStrawFx)
+        end
+    end
+
+    return result
 
 end
 Combine.addCutterArea = Utils.overwrittenFunction(Combine.addCutterArea, Combine.mrAddCutterArea)

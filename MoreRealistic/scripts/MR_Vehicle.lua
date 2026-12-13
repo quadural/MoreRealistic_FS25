@@ -85,6 +85,7 @@ Vehicle.mrLoad = function(self, superFunc, vehicleLoadingData)
         StrawBlower.mrLoadMrValues(self, xmlFile)
         ManureBarrel.mrLoadMrValues(self, xmlFile)
         MixerWagon.mrLoadMrValues(self, xmlFile)
+        Trailer.mrLoadMrValues(self, xmlFile)
 
         self.mrForcePtoRpm = false
 

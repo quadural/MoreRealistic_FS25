@@ -3,6 +3,8 @@
 
 <MR>true</MR>
 
+    <mrTrailer ptoPowerMin="1" ptoPowerPerTon="1.2" /> <!-- only works if ptoRpm is defined -->
+
     <!--
         gross weight = 6.5T
         load capacity = 5T
@@ -49,6 +51,9 @@
             <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(1)#emptySpeed" value="160"/>
             <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(2)#emptySpeed" value="550"/>
             <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(3)#emptySpeed" value="550"/>
+
+            <!-- add power consumption while tipping -->
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
         </attributes>
     </parentFile>

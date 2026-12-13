@@ -569,3 +569,8 @@ fix bug : air consumption when going at more than 7.2kph in reverse ("manual dir
             - Faresin PF2.26 (self-propelled mixer wagon)
             - Visual moving effect for mixer wagons while mixing
             - Kuhn SPF Intense 25.2 CL (self-propelled mixer wagon)
+            - add Lindner Lintrac 130
+            - Improved shovel : example = loading from a big manure heap (trying to mitigate the problem where you have to "scrap" the full surface, especially the top of the heap, to fill your shovel/forks)
+            - AdvUnloading available for trailers : unloading speed depending on the animation time and fill level (ex: Brantner TR34090)
+            - Add pto/hydraulics power to tipping trailers
+            - Add strawFx parameter for combines (Ex: strawwalkers combines giving more straw than rotary ones)

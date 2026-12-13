@@ -5,6 +5,8 @@
 
     <mrSuspension referenceMass="18000" />
 
+    <mrTrailer ptoPowerMin="4" ptoPowerPerTon="1.6" /> <!-- only works if ptoRpm is defined -->
+
     <!--
 
         same trailer body than tdk301RP
@@ -81,6 +83,9 @@
 
             <!-- drawbar -->
             <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#lowerRotLimitScale" value="1 0.87 1" />
+
+            <!-- add power consumption while tipping -->
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
         </attributes>
     </parentFile>

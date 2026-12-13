@@ -5,6 +5,8 @@
 
 <mrSuspension referenceMass="29000" />
 
+<mrTrailer ptoPowerMin="8" ptoPowerPerTon="2.6" /> <!-- only works if ptoRpm is defined -->
+
     <!--
         load capacity 17t
         gross weight 24T (technical = 27T)
@@ -87,6 +89,8 @@
             <!-- trailer hitch rot adjustment -->
             <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#lowerRotLimitScale" value="1 0.93 1" />
 
+            <!-- add power consumption while tipping -->
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
         </attributes>
     </parentFile>

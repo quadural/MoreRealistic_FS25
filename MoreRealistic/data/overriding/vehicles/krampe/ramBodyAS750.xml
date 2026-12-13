@@ -5,6 +5,8 @@
 
     <mrSuspension referenceMass="44000" />
 
+    <mrTrailer ptoPowerMin="5" ptoPowerPerTon="1.6" /> <!-- only works if ptoRpm is defined -->
+
     <!--
 
         Krampe RamBody 750 plus (volume tailgate)
@@ -79,6 +81,10 @@
 
             <!-- steering axle speed limit -->
             <set path="vehicle.attachable.steeringAxleAngleScale#endSpeed" value="20" />
+
+            <!-- add power consumption while tipping -->
+            <remove path="vehicle.powerConsumer" />
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
         </attributes>
     </parentFile>

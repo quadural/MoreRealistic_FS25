@@ -5,6 +5,8 @@
 
     <mrSuspension referenceMass="26000" />
 
+    <mrTrailer ptoPowerMin="7" ptoPowerPerTon="2.3" /> <!-- only works if ptoRpm is defined -->
+
     <!--
 
         about 7200kg empty (385/65R22.5 + 800&800)
@@ -91,7 +93,7 @@
 
 
             <!-- empty speed -->
-            <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(0)#emptySpeed" value="1400"/>
+            <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(0)#emptySpeed" value="1000"/>
             <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(1)#emptySpeed" value="200"/>
             <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(2)#emptySpeed" value="2000"/>
             <set path="vehicle.dischargeable.dischargeableConfigurations.dischargeableConfiguration(1).dischargeNode(3)#emptySpeed" value="2000"/>
@@ -113,7 +115,8 @@
             <set path="vehicle.cylindered.movingParts.movingPart(3).translatingPart(4)#maxZTrans" value="0.38" />
             <set path="vehicle.cylindered.movingParts.movingPart(3).translatingPart(5)#maxZTrans" value="0.39" />
 
-
+            <!-- add power consumption while tipping -->
+            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
 
         </attributes>
     </parentFile>
