@@ -98,6 +98,10 @@ Motorized.mrUpdateConsumers = function(self, superFunc, dt, accInput)
     local loadFactor = spec.motor.motorAppliedTorque*spec.motor.lastMotorRpm/9.55/spec.motor.peakMotorPower
     local rpmFactor = spec.motor.motorRotSpeed/spec.motor.peakMotorPowerRotSpeed
 
+    if self.mrIsMrVehicle and self.mrMorePowerModeActive then
+        loadFactor = loadFactor / RealisticMain.POWERMODE_FACTOR
+    end
+
     local motorFactor = math.min((0.1*rpmFactor+0.9*loadFactor) * efficiencyFx, 1.25) --(1.25 = protection against "funny" value)
 
     local missionInfo = g_currentMission.missionInfo
@@ -117,6 +121,10 @@ Motorized.mrUpdateConsumers = function(self, superFunc, dt, accInput)
     local damage = self:getVehicleDamage()
     if damage > 0 then
         usageFactor = usageFactor * (1 + damage * Motorized.DAMAGED_USAGE_INCREASE)
+    end
+
+    if self.mrIsMrVehicle and self.mrMorePowerModeActive then
+        usageFactor = usageFactor * RealisticMain.POWERMODE_FACTOR
     end
 
     -- update permanent consumers
@@ -314,7 +322,7 @@ Motorized.mrUpdateMotorProperties=function(self)
     --MR : cheating the power for test purpose
     if self.mrIsMrVehicle and self.mrMorePowerModeActive then
         for i=1, #torques do
-            torques[i] = 2*torques[i]
+            torques[i] = RealisticMain.POWERMODE_FACTOR*torques[i]
         end
     end
 

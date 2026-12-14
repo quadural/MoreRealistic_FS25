@@ -574,3 +574,4 @@ fix bug : air consumption when going at more than 7.2kph in reverse ("manual dir
             - AdvUnloading available for trailers : unloading speed depending on the animation time and fill level (ex: Brantner TR34090)
             - Add pto/hydraulics power to tipping trailers
             - Add strawFx parameter for combines (Ex: strawwalkers combines giving more straw than rotary ones)
+            - Add Fendt 200V vario
