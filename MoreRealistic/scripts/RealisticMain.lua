@@ -22,7 +22,6 @@ RealisticMain.BALE_SILAGE_MASS_FX = 0.495 -- there is no magic in real world => 
 
 RealisticMain.POWERMODE_FACTOR = 2 -- power factor to apply when "power mode" is active (debug command)
 
---RealisticMain.MIXERWAGON_LOOSE_SILAGE_DENSITY = 0.4 -- silage in a mixer wagon is not the same as in the pit or inside a bale => more volume and less density
 --VehicleDebug.setState(VehicleDebug.DEBUG_PHYSICS)
 
 local version = g_modManager:getModByName(g_currentModName).version
@@ -30,6 +29,7 @@ print("**********************************************************************")
 Logging.info('[MoreRealistic] Loading version %s', version)
 
 source(Utils.getFilename("scripts/RealisticUtils.lua", g_currentModDirectory))
+source(Utils.getFilename("scripts/RealisticUtilsRR.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/MR_AIImplement.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/MR_AIVehicleUtil.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/MR_AnimatedVehicle.lua", g_currentModDirectory))
@@ -106,25 +106,13 @@ print("**********************************************************************")
 
 function RealisticMain:loadMap(name)
     RealisticUtils.loadTerrainIdToName()
-    --g_currentMission.environment.weather.getGroundWetness = Utils.overwrittenFunction(g_currentMission.environment.weather.getGroundWetness, Weather.mrGetGroundWetness)
     MRweather.initialize(g_currentMission.environment.weather)
 end
 
--- function RealisticMain:update(dt)
---     --update weather data once every 2s
---     Weather.mrUpdateTimer = Weather.mrUpdateTimer - dt
---     if Weather.mrUpdateTimer<=0 then
---         g_currentMission.environment.weather:getGroundWetness(true, 2000) --true means we want to update MR values for damp and minWetness
---         Weather.mrUpdateTimer = 2000
---     end
--- end
-
 function RealisticMain:deleteMap()
-    MRweather.pending=nil
-    Weather.mrCurrentWetness = nil
-    Weather.mrCurrentWetnessMin = nil
-    Weather.mrCurrentWetnessDamp = nil
+    MRweather.deleteMap()
 end
+
 
 --allow to use the following functions :
 --draw()

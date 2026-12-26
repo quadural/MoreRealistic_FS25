@@ -18,7 +18,7 @@ WheelPhysics.mrNew = function(wheel, superFunc)
     self.mrABS = false
     self.mrTotalWidth = 0
     self.mrFrictionNeedUpdate = true
-    self.mrLastRrFx = 0
+    self.mrLastCrr = 0
     self.mrLastPressureFx = 0
     --self.mrLastContactNormalRatio = 1
     self.mrScaleRR = 1
@@ -29,6 +29,9 @@ WheelPhysics.mrNew = function(wheel, superFunc)
     self.mrAdvancedSpringLastAvgLoad = 0
     self.mrAdvancedSpringCurveFx = 0.5
     self.mrAdvancedSpringExpectedLoad = 0
+
+    self.mrSpecialCoeff = 1 --for Brexius function
+    self.mrLastDamping = 0
 
     return self
 
@@ -125,8 +128,6 @@ WheelPhysics.mrLoadFromXML = function(self, superFunc, xmlObject)
         self.mrAdvancedSpringExpectedLoad = 9.81*(xmlObject:getValue(".physics#mrAdvancedSpringExpectedLoad") or 0) --tons in xml to KN in lua
         self.mrAdvancedSpringCurveFx = xmlObject:getValue(".physics#mrAdvancedSpringCurveFx") or 0.5
 
-
-
         return true
     end
     return false
@@ -159,10 +160,25 @@ WheelPhysics.mrLoadAdditionalWheel = function(self, superFunc, xmlObject)
 end
 WheelPhysics.loadAdditionalWheel = Utils.overwrittenFunction(WheelPhysics.loadAdditionalWheel, WheelPhysics.mrLoadAdditionalWheel)
 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--
+-- update dynamic friction
+--
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 WheelPhysics.mrPostUpdate = function(self, dt)
     WheelPhysics.mrUpdateDynamicFriction(self, dt)
 end
 WheelPhysics.postUpdate = Utils.prependedFunction(WheelPhysics.postUpdate, WheelPhysics.mrPostUpdate)
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--
+-- update tire special coeff for Brixius function
+--
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+WheelPhysics.mrPostLoad = function(self)
+    self.mrSpecialCoeff = RealisticUtilsRR.mrGetTireSpecialCoeff(self.mrTotalWidth, self.radius, self.wheel, self.mrTrackFx)
+end
+WheelPhysics.postLoad = Utils.appendedFunction(WheelPhysics.postLoad, WheelPhysics.mrPostLoad)
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 --
@@ -290,156 +306,7 @@ WheelPhysics.mrGetMaxDynamicScale = function(self, minScale)
 end
 
 
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---
--- return rolling resistance in KN
--- take into account wetness, tyre width/radius/current load, ground type and sub type
---
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-WheelPhysics.mrGetRollingResistance = function(self, wheelSpeed, tireLoad, rrCoeff)
-    -- rolling resistance = coeff * normal force
-    -- simplified model for rr
 
-    local startFx = 1
-
-    --take into account wheel "crushed" under load => more rr if the wheel is "deformed"
-    --this is especially relevant on soft ground
-    local rrFx = 1
-    local pressurefx = 1
-    if self.mrTotalWidth>0 then
-        local groundWetness = g_currentMission.environment.weather:getGroundWetness()
-        rrFx, pressurefx = WheelPhysics.mrGetRrFx(self.mrTotalWidth, self.radius*self.mrTrackFx, self.mrLastTireLoadS, self.mrLastGroundType, self.mrLastGroundSubType, groundWetness, self.vehicle.mrGetGeneralPressureForRrFx, self.mrIsDriven)
-        rrFx = rrFx * self.mrScaleRR
-
-        --20261117 - trailer wheels sinking at still on wet ground
-        if not self.mrIsDriven and groundWetness>0 and math.abs(wheelSpeed)<1 then --1m/s = 3.6kph	
-            local fx = 0
-            if self.mrLastGroundType==WheelsUtil.GROUND_FIELD then
-                fx = 0.2
-            elseif self.mrLastGroundType==WheelsUtil.GROUND_SOFT_TERRAIN then
-                fx = 0.1
-            end
-            if fx>0 then
-                startFx = 1 + fx * (1-math.abs(wheelSpeed)) * groundWetness * (1 + 0.1*pressurefx)
-            end
-        end
-    end
-    rrFx = 0.9*self.mrLastRrFx + 0.1*rrFx --02/04/2026 smooth rrFx
-    self.mrLastRrFx = rrFx
-    self.mrLastPressureFx = pressurefx
-    --depend on surface (soft and field)
-
-    --20250514 - only 10% rr at still to avoid strange behavior when tractor is not heavy enough to pull a trailer on hilly road or muddy field => only for not driven wheels
-    --full rr @1.782kph
-    --at very low speed, we rely on high wheel damping to simulate rolling resistance
-
-    if not self.mrIsDriven and startFx==1 then
-        startFx = math.min(1, 0.1 + 1.8*math.abs(wheelSpeed))
-    end
-
-    return startFx * rrFx * tireLoad * rrCoeff
-end
-
-
-
---width and radius in meters, load in KN
---return the ground pressure
--- 1 Kn/m2 = 1000 Pa
--- 1 Bar = 100000 Pa
--- => 1 bar = 100 Kn/m2
-WheelPhysics.mrGetPressureFx = function(width, radius, load)
-    if load>0 then
-        local contactPatch = width*radius*0.53
-        if contactPatch>0 then
-            return 0.01 * load / contactPatch
-        end
-    end
-    return 0
-end
-
-
-WheelPhysics.mrGetSoftTerrainDryFx = function(pressureFx, groundType, groundSubType, isDrivenWheel)
-    local fx = 1
-    if groundType==WheelsUtil.GROUND_FIELD then
-        --loose field ground type
-        if groundSubType==0 then
-            if pressureFx<=0.6 then
-                fx = 0.8
-            elseif pressureFx<=1.6 then
-                fx = 0.68+pressureFx*0.2 -- fx=1 @1.6 pressure
-            else
-                fx = 0.6+pressureFx*0.25 -- fx=1.85 @5 pressure
-            end
-            --20250819 - more rolling resistance on loose field
-            fx = fx * 1.25
-        else
-            --firmer field ground type
-            if pressureFx<=1 then
-                fx = 0.8
-            elseif pressureFx<=2.25 then
-                fx = 0.64+pressureFx*0.16 -- fx=1 @2.25 pressure
-            else
-                fx = 0.55+pressureFx*0.2  -- fx=1.55 @5 pressure
-            end
-        end
-    elseif groundType==WheelsUtil.GROUND_SOFT_TERRAIN then
-        if pressureFx<=1.5 then
-            fx = 0.8
-        elseif pressureFx<=3.1 then
-            fx = 0.6125+pressureFx*0.125 -- fx=1 @3.1 pressure
-        else
-            fx = 0.504+pressureFx*0.16   -- fx=1.304 @5 pressure
-        end
-    end
-
-    if isDrivenWheel then
-        return 0.9 * fx
-    else
-        return fx
-    end
-end
-
-WheelPhysics.mrGetSoftTerrainWetFx = function(pressureFx, groundType, groundSubType, isDrivenWheel)
-    local fx = 1
-    if groundType==WheelsUtil.GROUND_FIELD then
-    --loose field ground type
-        if groundSubType==0 then
-            fx = 0.8+pressureFx*0.25 -- fx=1 @0.8 pressure
-            --20250819 - more rolling resistance on loose field
-            fx = fx * 1.25
-        else
-            --firmer field ground type
-            fx = 0.8+pressureFx*0.2 -- fx=1 @1 pressure
-        end
-    elseif groundType==WheelsUtil.GROUND_SOFT_TERRAIN then
-        fx = 0.8+pressureFx*0.13   -- fx=1 @1.54 pressure
-    end
-    if isDrivenWheel then
-        return 0.75 * fx
-    else
-        return fx
-    end
-end
-
-
-WheelPhysics.mrGetRrFx = function(width, radius, tireLoad, groundType, groundSubType, wetness, inlineAxleFx, isDrivenWheel)
-    local rrFx = 1
-    local pressureFx = 1
-    if groundType==WheelsUtil.GROUND_FIELD or groundType==WheelsUtil.GROUND_SOFT_TERRAIN then
-        pressureFx = WheelPhysics.mrGetPressureFx(width, radius, tireLoad)
-        --limit max pressure (IRL, there would be no difference between 7bars or 20bars in bad conditions)
-        pressureFx = math.min(pressureFx, 7) * inlineAxleFx
-        if wetness==0 then
-            rrFx = WheelPhysics.mrGetSoftTerrainDryFx(pressureFx, groundType, groundSubType, isDrivenWheel)
-        elseif wetness==1 then
-            rrFx = WheelPhysics.mrGetSoftTerrainWetFx(pressureFx, groundType, groundSubType, isDrivenWheel)
-        else --in between wetness
-            wetness = wetness^0.5
-            rrFx = (1-wetness) * WheelPhysics.mrGetSoftTerrainDryFx(pressureFx, groundType, groundSubType, isDrivenWheel) + wetness * WheelPhysics.mrGetSoftTerrainWetFx(pressureFx, groundType, groundSubType, isDrivenWheel)
-        end
-    end
-    return rrFx, pressureFx
-end
 
 WheelPhysics.mrUpdatePhysics = function(self, superFunc, brakeForce, torque)
     if self.vehicle.isServer and self.vehicle.isAddedToPhysics then
@@ -459,7 +326,6 @@ WheelPhysics.mrUpdatePhysics = function(self, superFunc, brakeForce, torque)
             end
 
             if self.hasGroundContact then
-                --local wheelWeight =  self.wheel:getMass() * 9.81 --do not take into account direction of the contact normal (not significant compared to the total mass of the vehicle. A great incline on the road = something like 10% IRL => only 5.71 degree)
 
                 --update wheel speed (m/s)
                 wheelSpeed = getWheelShapeAxleSpeed(self.wheel.node, self.wheelShape) * self.radius
@@ -486,7 +352,7 @@ WheelPhysics.mrUpdatePhysics = function(self, superFunc, brakeForce, torque)
 --                         self.mrLastContactNormalRatio = 1
 --                     end
                 end
-                rrForce = WheelPhysics.mrGetRollingResistance(self, wheelSpeed, tireLoad, self.mrTireGroundRollingResistanceCoeff) --20250725 - do not take into account wheelshape weight for rolling resistance
+                rrForce = RealisticUtilsRR.mrGetRollingResistance(self, wheelSpeed, tireLoad, self.mrTireGroundRollingResistanceCoeff) --20250725 - do not take into account wheelshape weight for rolling resistance
                 --tireLoad = tireLoad + wheelWeight
 
                 local absWheelSpd = math.abs(wheelSpeed)
@@ -566,6 +432,8 @@ WheelPhysics.mrUpdatePhysics = function(self, superFunc, brakeForce, torque)
             end
         end
 
+        self.mrLastDamping = damping
+
         --brakeForce to force = value * radius (in fact, brakeForce param of this function = brake torque => force * radius = torque)
         setWheelShapeProps(self.wheel.node, self.wheelShape, 0, totalForce*self.radius, self.steeringAngle, damping)
 
@@ -588,17 +456,17 @@ WheelPhysics.mrUpdateFriction = function(self, superFunc, dt, groundWetness)
     if self.mrFrictionNeedUpdate then
 
         local isOnField = self.densityType ~= FieldGroundType.NONE
+        local isRoad = self.contact ~= WheelContactType.GROUND and self.contact ~= WheelContactType.GROUND_HEIGHT
+        local groundType, groundSubType = WheelsUtil.mrGetGroundType(isOnField, isRoad, self.groundDepth, self.densityType, self.lastTerrainAttribute)
 
         local snowScale = 0
         if self.hasSnowContact then
             groundWetness = 0
             snowScale = 1
         else
-            groundWetness = groundWetness^0.5
+            groundWetness = Weather.mrGetGroundWetness(groundType)
         end
 
-        local isRoad = self.contact ~= WheelContactType.GROUND and self.contact ~= WheelContactType.GROUND_HEIGHT
-        local groundType, groundSubType = WheelsUtil.mrGetGroundType(isOnField, isRoad, self.groundDepth, self.densityType, self.lastTerrainAttribute)
         local coeff = WheelsUtil.getTireFriction(self.tireType, groundType, groundWetness, snowScale)
 
         self.mrLastGroundSubType = groundSubType
@@ -666,13 +534,27 @@ WheelPhysics.mrUpdateBase = function(self, superFunc)
 
         self.wheelShape = createWheelShape(self.wheel.node, positionX, positionY, positionZ, self.radius, self.suspTravel, spring, damperCompressionLowSpeed, damperCompressionHighSpeed, self.damperCompressionLowSpeedThreshold, damperRelaxationLowSpeed, damperRelaxationHighSpeed, self.damperRelaxationLowSpeedThreshold, mass, collisionGroup, collisionMask, self.wheelShape)
 
+        -- 20250825 : better wheelshape forcePoint (x direction, especially visible while cornering with duals)
+        local posX = self.positionX
+        if self.mrForcePointPositionX~=nil then
+            posX = self.mrForcePointPositionX
+        else
+            if self.positionX>0.1 then
+                posX = posX + 0.5*self.wheelShapeWidth --right wheel ?
+            elseif self.positionX<-0.1 then
+                posX = posX - 0.5*self.wheelShapeWidth --left wheel ?
+            end
+        end
+
+        local forcePointY = positionY - self.radius * self.forcePointRatio
+        local steeringX, steeringY, steeringZ = localToLocal(getParent(self.wheel.repr), self.wheel.node, self.wheel.startPositionX, self.wheel.startPositionY+self.deltaY, self.wheel.startPositionZ)
+        setWheelShapeForcePoint(self.wheel.node, self.wheelShape, posX, forcePointY, positionZ)
+
+
         ----------------------------------------------------------------------------------------------------
         -- END MR MODIFICATION -----------------------------------------------------------------------------
         ----------------------------------------------------------------------------------------------------
 
-        local forcePointY = positionY - self.radius * self.forcePointRatio
-        local steeringX, steeringY, steeringZ = localToLocal(getParent(self.wheel.repr), self.wheel.node, self.wheel.startPositionX, self.wheel.startPositionY+self.deltaY, self.wheel.startPositionZ)
-        setWheelShapeForcePoint(self.wheel.node, self.wheelShape, self.positionX, forcePointY, positionZ)
         setWheelShapeSteeringCenter(self.wheel.node, self.wheelShape, steeringX, steeringY, steeringZ)
 
         local direction = self.torqueDirection
@@ -710,38 +592,6 @@ WheelPhysics.mrGetTireLoad = function(self, superFunc)
     return 0
 end
 WheelPhysics.getTireLoad = Utils.overwrittenFunction(WheelPhysics.getTireLoad, WheelPhysics.mrGetTireLoad)
-
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---
--- 20250825 : better wheelshape forcePoint (x direction, especially visible while cornering with duals)
---
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-WheelPhysics.mrUpdateBase = function(self, superFunc)
-
-    superFunc(self)
-
-    if self.vehicle.isServer and self.vehicle.isAddedToPhysics then
-
-        local posX = self.positionX
-        if self.mrForcePointPositionX~=nil then
-            posX = self.mrForcePointPositionX
-        else
-            if self.positionX>0.1 then
-                posX = posX + 0.5*self.wheelShapeWidth --right wheel ?
-            elseif self.positionX<-0.1 then
-                posX = posX - 0.5*self.wheelShapeWidth --left wheel ?
-            end
-        end
-
-        local positionY, positionZ = self.positionY-self.directionY*self.deltaY, self.positionZ-self.directionZ*self.deltaY
-        local forcePointY = positionY - self.radius * self.forcePointRatio
-
-        setWheelShapeForcePoint(self.wheel.node, self.wheelShape, posX, forcePointY, positionZ)
-
-    end
-end
-WheelPhysics.updateBase = Utils.overwrittenFunction(WheelPhysics.updateBase, WheelPhysics.mrUpdateBase)
-
 
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

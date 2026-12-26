@@ -162,6 +162,8 @@ Vehicle.mrLoad = function(self, superFunc, vehicleLoadingData)
         delete(xmlFile)
 
         self.aaaDebugName = self.configFileNameClean --for debug purpose, in a glance, we can see which vehicle we are "talking of" when hovering the mouse on "self"
+        self.mrSoilPassMultiplier = 1
+        self.mrSnowPassMultiplier = 1
 
     end
 
@@ -529,6 +531,11 @@ Vehicle.mrUpdateTick = function(self, superFunc, dt)
                 end
             end
         end
+
+        if self.mrIsMrVehicle then
+            self.mrSoilPassMultiplier, self.mrSnowPassMultiplier = RealisticUtilsRR.mrGetMultiPassMultipliers(self.mrInlineAxleNumber, Weather.mrGetGroundWetness(WheelsUtil.GROUND_FIELD))
+        end
+
     end
 
 end

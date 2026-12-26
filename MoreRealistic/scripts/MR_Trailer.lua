@@ -4,9 +4,19 @@ Trailer.mrLoadMrValues = function(self, xmlFile)
     if self.mrIsMrTrailer then
         self.mrTrailerPtoPowerMin = getXMLFloat(xmlFile, "vehicle.mrTrailer#ptoPowerMin") or 5
         self.mrTrailerPtoPowerPerTon = getXMLFloat(xmlFile, "vehicle.mrTrailer#ptoPowerPerTon") or 1
+        self.mrTrailerPtoAskForMaxTorqueRpm = getXMLFloat(xmlFile, "vehicle.mrTrailer#ptoAskForMaxTorqueRpm") or true
     end
 
 end
+
+Trailer.mrOnPostLoad = function(self, xmlFile, baseKey)
+    if self.mrIsMrTrailer then
+        if self.spec_powerConsumer ~= nil and self.spec_powerConsumer.mrXmlPtoRpmValue==nil then
+            self.spec_powerConsumer.ptoRpm = 400
+        end
+    end
+end
+Trailer.onPostLoad = Utils.appendedFunction(Trailer.onPostLoad, Trailer.mrOnPostLoad)
 
 
 Trailer.mrGetActiveConsumedPtoPower = function(self)
@@ -52,7 +62,17 @@ Trailer.mrGetActiveConsumedPtoPower = function(self)
 
             end
 
+            if self.mrTrailerPtoAskForMaxTorqueRpm then
+                local rootAttacherVehicle = self:getRootVehicle()
+                if rootAttacherVehicle~=nil and rootAttacherVehicle.spec_motorized~=nil and rootAttacherVehicle.spec_motorized.motor.ptoMotorRpmRatio>0 then
+                    self.spec_powerConsumer.ptoRpm = rootAttacherVehicle.spec_motorized.motor.mrPeakTorqueRpm/rootAttacherVehicle.spec_motorized.motor.ptoMotorRpmRatio
+                end
+            end
+
+            self.mrPowerConsumerForcePtoRpm = true
+
         end
+
     end
 
     return neededPower

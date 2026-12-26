@@ -69,7 +69,9 @@ end
 --override PrecisionFarming "getSprayerNodeData" data to be able to recognize modified default vehicles
 --g_precisionFarming
 if FS25_precisionFarming~=nil then
-    FS25_precisionFarming.CropSensorLinkageData.getCropSensorLinkageData = RealisticMain.FIXPFgetCropSensorLinkageData
-    FS25_precisionFarming.ManureSensorLinkageData.getManureSensorLinkageData = RealisticMain.FIXPFgetManureSensorLinkageData
-    FS25_precisionFarming.SprayerNodeData.getSprayerNodeData = RealisticMain.FIXPFgetSprayerNodeData
+    if g_modIsLoaded["FS25_precisionFarming"] then
+        FS25_precisionFarming.CropSensorLinkageData.getCropSensorLinkageData = RealisticMain.FIXPFgetCropSensorLinkageData
+        FS25_precisionFarming.ManureSensorLinkageData.getManureSensorLinkageData = RealisticMain.FIXPFgetManureSensorLinkageData
+        FS25_precisionFarming.SprayerNodeData.getSprayerNodeData = RealisticMain.FIXPFgetSprayerNodeData
+    end
 end

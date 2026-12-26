@@ -84,9 +84,6 @@
             <!-- drawbar -->
             <set path="vehicle.attachable.inputAttacherJoints.inputAttacherJoint(0)#lowerRotLimitScale" value="1 0.87 1" />
 
-            <!-- add power consumption while tipping -->
-            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
-
         </attributes>
     </parentFile>
 

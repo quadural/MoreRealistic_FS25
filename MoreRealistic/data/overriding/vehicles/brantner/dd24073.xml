@@ -115,9 +115,6 @@
             <set path="vehicle.cylindered.movingParts.movingPart(3).translatingPart(4)#maxZTrans" value="0.38" />
             <set path="vehicle.cylindered.movingParts.movingPart(3).translatingPart(5)#maxZTrans" value="0.39" />
 
-            <!-- add power consumption while tipping -->
-            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
-
         </attributes>
     </parentFile>
 

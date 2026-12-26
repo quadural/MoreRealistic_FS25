@@ -7,8 +7,8 @@ WheelDebug.mrGetDebugValueHeader = function(self, superFunc)
     table1[20]="WSpdS\n"
     table1[21]="Slip2\n"
     table1[22]="GType\n"
-    table1[23]="rrFx\n"
-    table1[24]="GPressure\n"
+    table1[23]="Crr\n"
+    table1[24]="Dping\n"
     table1[25]="Load\n"
 
     return table1
@@ -45,8 +45,8 @@ WheelDebug.mrFillDebugValues = function(self, superFunc, debugTable)
     debugTable[20]  = debugTable[20]  .. string.format("%2.2f\n", self.mrSmoothSpeed*3.6) --m/s to kph
     debugTable[21]  = debugTable[21]  .. string.format("%2.2f\n", slip)
     debugTable[22]  = debugTable[22]  .. string.format("%s\n", RealisticUtils.groundTypeToName[self.wheel.physics.mrLastGroundType])
-    debugTable[23]  = debugTable[23]  .. string.format("%2.2f\n", self.wheel.physics.mrLastRrFx)
-    debugTable[24]  = debugTable[24]  .. string.format("%2.2f\n", self.wheel.physics.mrLastPressureFx)
+    debugTable[23]  = debugTable[23]  .. string.format("%2.3f\n", self.wheel.physics.mrLastCrr)
+    debugTable[24]  = debugTable[24]  .. string.format("%2.3f\n", self.wheel.physics.mrLastDamping)
     debugTable[25]  = debugTable[25]  .. string.format("%2.2f\n", self.wheel.physics.mrLastTireLoadS)
 
 

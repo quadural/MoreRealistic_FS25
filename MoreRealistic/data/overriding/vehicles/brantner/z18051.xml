@@ -58,9 +58,6 @@
             <set path="vehicle.dischargeable.dischargeNode(2)#emptySpeed" value="1200"/>
             <set path="vehicle.dischargeable.dischargeNode(3)#emptySpeed" value="1200"/>
 
-            <!-- add power consumption while tipping -->
-            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
-
         </attributes>
     </parentFile>
 

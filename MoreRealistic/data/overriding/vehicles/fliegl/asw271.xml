@@ -93,6 +93,9 @@
             <!-- manure spreader unit opening door speed -->
             <set path="vehicle.foldable.foldingConfigurations.foldingConfiguration(1).foldingParts.foldingPart(0)#speedScale" value="0.6" />
 
+            <!-- lower crazy rattle sound - set 2.0 like other trailers -->
+            <set path="vehicle.attachable.sounds.active#volumeScale" value="2.0" />
+
         </attributes>
     </parentFile>
 

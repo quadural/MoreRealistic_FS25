@@ -15,12 +15,13 @@
             <set path="vehicle.base.components.component(0)#centerOfMass" value="0 0.2 -0.22" />
             <set path="vehicle.base.components.component(1)#centerOfMass" value="0 0 0" />
 
-            <!-- <set path="vehicle.shovel.shovelNode(0)#yOffset" value="0.2" /> -->
             <set path="vehicle.shovel.shovelNode(0)#needsMovement" value="true" />
             <set path="vehicle.shovel.shovelNode(0)#fillLitersPerSecond" value="600" />
-            <!-- <set path="vehicle.shovel.shovelNode(0)#zOffset" value="-0.25" /> -->
 
-            <!-- <set path="vehicle.dischargeable.dischargeNode#emptySpeed" value="2000" /> -->
+            <!--move dischargeNode so that the empty position when fully tilted is more realistic -->
+            <set path="vehicle.base.objectChanges.objectChange(0)#node" value="dischargeNode" />
+            <set path="vehicle.base.objectChanges.objectChange(0)#translationActive" value="0 1.3 0.45" />
+
 
         </attributes>
     </parentFile>

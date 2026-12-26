@@ -95,6 +95,14 @@ end
 PowerConsumer.onLoad = Utils.appendedFunction(PowerConsumer.onLoad, PowerConsumer.mrOnLoad)
 
 
+
+-- Example : allows mrTrailer to know that there is no ptoRpm defined in the xml
+PowerConsumer.mrLoadPowerSetup = function(self, xmlFile, baseKey)
+    self.spec_powerConsumer.mrXmlPtoRpmValue = xmlFile:getValue(baseKey .. "#ptoRpm") -- can be nil
+end
+PowerConsumer.loadPowerSetup = Utils.appendedFunction(PowerConsumer.loadPowerSetup, PowerConsumer.mrLoadPowerSetup)
+
+
 PowerConsumer.mrGetForceMultiplier = function(self, toolCategory)
     --MR => if the field is already cultivated or ploughed = less force needed to pull a cultivator or plow or seeder or any ground implement
     --we try to determine the "test" point => 50cm in front of "all work area" ?
@@ -248,7 +256,7 @@ PowerConsumer.mrOnUpdate = function(self, superFunc, dt, isActiveForInput, isAct
 
 
                     --MR : max force dependant of speed and tool
-                    local groundWetness = g_currentMission.environment.weather:getGroundWetness()
+                    local groundWetness = Weather.mrGetGroundWetness(WheelsUtil.GROUND_FIELD)
                     local toolCategory = self.mrPowerConsumerToolCategory or self.mrStoreCategory --we priorize self.mrPowerConsumerToolCategory
                     maxForce = maxForce*PowerConsumer.mrGetDraftForceMultiplier(toolCategory, self.lastSpeedReal*3600, groundWetness, self.mrPtoCurrentRpmRatio)
                     local forceMultiplier = PowerConsumer.mrGetForceMultiplier(self, toolCategory)
@@ -668,6 +676,8 @@ PowerConsumer.mrUpdatePtoPower = function(self, dt)
     end
 
 end
+
+
 
 
 

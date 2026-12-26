@@ -133,6 +133,11 @@ WheelsUtil.mrUpdateWheelsPhysics = function(self, superFunc, dt, currentSpeed, a
                                   or motor.directionChangeMode == VehicleMotor.DIRECTION_CHANGE_MODE_MANUAL
     useManualDirectionChange = useManualDirectionChange and self:getIsManualDirectionChangeAllowed()
 
+    -- Ensure Giants' AI reverserDirection does not stay stuck at -1 after AI dismissal
+    if not aiDriving and not useManualDirectionChange and self.spec_drivable ~= nil then
+        self.spec_drivable.reverserDirection = 1
+    end
+
     if useManualDirectionChange then
         if math.sign(acceleration)>0 then
             accPedal = acceleration*motor.currentDirection --can be negative for "motor:updateGear"
@@ -313,7 +318,8 @@ WheelsUtil.mrUpdateWheelsPhysics = function(self, superFunc, dt, currentSpeed, a
         local tRot = motor.mrMinRot
         --if clutchPedalDepressed then
 
-        if motor:getUseAutomaticGearShifting() and (motor.gearChangeTimer>0 or motor.groupChangeTimer>0) then
+        --20261223 - check if pto mode is active for this "effect"
+        if neededPtoTorque==0 and not clutchPedalDepressed and motor:getUseAutomaticGearShifting() and (motor.gearChangeTimer>0 or motor.groupChangeTimer>0) then
             --limit accpedal while autoshifting gear
             accPedal = 0
         end
@@ -506,6 +512,20 @@ WheelsUtil.mrUpdateWheelsPhysics = function(self, superFunc, dt, currentSpeed, a
         minMotorRot = 0
     end
 
+    if accPedal==0 then
+        if motor.mrLastMotorObjectRotSpeed<(1+targetRot) then
+            --no speed reduction from the controlVehicle function = we need to slow down with engine braking
+            --1s to get full braking effect
+            self.spec_motorized.mrEngineBrakingTime = self.spec_motorized.mrEngineBrakingTime + dt
+            local fx = math.min(self.spec_motorized.mrEngineBrakingTime, 1000)/1000
+            self.spec_motorized.mrEngineBrakingPowerToApply = fx*motor.mrEngineBrakingPowerFx*motor.peakMotorPower*self.mrTransmissionPowerRatio*motor.mrLastMotorObjectRotSpeed/motor.mrMaxRot
+        end
+    end
+
+    if self.spec_motorized.mrEngineBrakingPowerToApply==0 then
+        self.spec_motorized.mrEngineBrakingTime = 0
+    end
+
     --self:controlVehicle(accPedal, electronicMaxSpeed, maxAcceleration, minRotToApply, targetRot, maxMotorRotAcceleration, minGearRatio, maxGearRatio, clutchForce, neededPtoTorque)
     --if neededPtoTorque>0 and self.mrForcePtoRpm then
     --    accPedal = math.max(0.1, accPedal) --we need some accpedal if the pto is engaged and "forced"
@@ -633,6 +653,7 @@ WheelsUtil.mrUpdateWheelsPhysicsHydrostatic = function(self, dt, accPedal, maxAc
         end
 
     else --wrong direction = we want to decelerate
+        local hasAccInput = accPedal > 0
         newGearRatio = curGearRatio * targetRot / math.max(1, motor.mrLastMotorObjectRotSpeed)
         newGearRatio = math.min(newGearRatio, maxGearRatioPossible)
         accPedal = 0
@@ -640,15 +661,16 @@ WheelsUtil.mrUpdateWheelsPhysicsHydrostatic = function(self, dt, accPedal, maxAc
         self.spec_motorized.mrEngineBrakingPowerToApply = math.max(self.spec_motorized.mrEngineBrakingPowerToApply, motor.mrEngineBrakingPowerFx*motor.peakMotorPower*self.mrTransmissionPowerRatio)
 
         if newGearRatio == maxGearRatioPossible then
-            --engage right direction
-            --gearDirection = motor.currentDirection
-            accPedal = 1
-            self.spec_motorized.mrEngineIsBraking = false
+            --engage right direction only if player is actually pressing accelerator
+            if hasAccInput then
+                accPedal = self.mrTransmissionAccPedal
+                self.spec_motorized.mrEngineIsBraking = false
+            end
         else
             gearDirection = -gearDirection
         end
-
     end
+
 
     --local minTargetRot = 0
     --(0.9-newGearRatio/maxGearRatioPossible) * targetRot
@@ -762,8 +784,9 @@ WheelsUtil.mrUpdateWheelsPhysicsHydrostaticAutomotive = function(self, dt, accPe
             end
         end
         newGearRatio = math.clamp(newGearRatio, minGearRatio, maxRatio)
-    else --wrong direction = we want to decelerate
 
+    else --wrong direction = we want to decelerate
+        local hasAccInput = accPedal > 0
         --increase engine rpm to simulate hydraulics motors flowing toward hydraulic pump and then this pump tries to rotate the engine
         accPedal = 0
         self.mrTransmissionAutomotiveTargetRot = math.min(targetMaxRot, self.mrTransmissionAutomotiveTargetRot+15*dt/1000) --target about 150 more rpm per second
@@ -771,18 +794,19 @@ WheelsUtil.mrUpdateWheelsPhysicsHydrostaticAutomotive = function(self, dt, accPe
         newGearRatio = (self.mrTransmissionAutomotiveTargetRot+minRadsDrop) / math.max(0.1, lastSpd)
         newGearRatio = math.min(newGearRatio, maxRatio)
 
-
         self.spec_motorized.mrEngineBrakingPowerToApply = math.max(self.spec_motorized.mrEngineBrakingPowerToApply, motor.mrEngineBrakingPowerFx*motor.peakMotorPower*self.mrTransmissionPowerRatio)
 
         if newGearRatio == maxRatio then
-            --engage right direction
-            accPedal = 1
-            self.spec_motorized.mrEngineIsBraking = false
+            --engage right direction only if player is actually pressing accelerator
+            if hasAccInput then
+                accPedal = self.mrTransmissionAccPedal
+                self.spec_motorized.mrEngineIsBraking = false
+            end
         else
             gearDirection = -gearDirection
         end
-
     end
+
 
     newGearRatio = newGearRatio * gearDirection
     self:controlVehicle(accPedal, targetSpeed, maxAcceleration, 0.8*minRotForPTO, targetMaxRot, maxMotorRotAcceleration, newGearRatio, newGearRatio, clutchForce, neededPtoTorque)
@@ -1070,6 +1094,7 @@ WheelsUtil.mrUpdateDrivenWheelsData = function(self)
         self.spec_wheels.mrAvgDrivenWheelsSlip = totalWheelSlip/self.spec_wheels.mrNbDrivenWheels
     end
 end
+
 
 
 WheelsUtil.mrGetTireRollingResistance = function(tireType, groundType, wetScale, snowScale)

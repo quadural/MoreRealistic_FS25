@@ -93,9 +93,6 @@
             <set path="vehicle.base.objectChanges.objectChange(0)#node" value="unloadInfoBack02" />
             <set path="vehicle.base.objectChanges.objectChange(0)#translationActive" value="0 2.5 0" />
 
-            <!-- add power consumption while tipping -->
-            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
-
         </attributes>
     </parentFile>
 

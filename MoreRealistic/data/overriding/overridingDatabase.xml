@@ -300,6 +300,8 @@
     <vehicle fileNameToOverride="data/vehicles/iseki/seriesTJW/seriesTJW.xml">vehicles/iseki/seriesTJW.xml</vehicle>
     <vehicle fileNameToOverride="data/vehicles/lindner/lintrac130/lintrac130.xml">vehicles/lindner/lintrac130.xml</vehicle>
     <vehicle fileNameToOverride="data/vehicles/fendt/vario200/vario200.xml">vehicles/fendt/vario200.xml</vehicle>
+    <vehicle fileNameToOverride="data/vehicles/fiat/series90/series90.xml">vehicles/fiat/series90.xml</vehicle>
+    <vehicle fileNameToOverride="data/vehicles/fendt/vario500/vario500.xml">vehicles/fendt/vario500.xml</vehicle>
 
     <!-- trailers -->
     <vehicle fileNameToOverride="data/vehicles/brantner/tr34090/tr34090.xml">vehicles/brantner/tr34090.xml</vehicle>

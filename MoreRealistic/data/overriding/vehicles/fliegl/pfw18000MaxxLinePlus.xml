@@ -79,6 +79,8 @@
             <set path="vehicle.attachable.steeringAxleAngleScale#endSpeed" value="35" />
             <set path="vehicle.attachable.steeringAxleAngleScale#speedDependent" value="true" />
 
+            <!-- lower crazy rattle sound - set 2.0 like other trailers -->
+            <set path="vehicle.attachable.sounds.active#volumeScale" value="2.0" />
 
 
         </attributes>

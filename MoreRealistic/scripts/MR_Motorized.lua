@@ -21,6 +21,7 @@ Motorized.mrLoadMotor = function(self, superFunc, xmlFile, motorId)
     self.mrEngineIsBraking = false
     self.mrLastEngineIsBraking = false
     self.mrEngineBrakingPowerToApply = 0
+    self.mrEngineBrakingTime = 0 --only for fixed ratio gearbox ? see MR_WheelsUtil.mrUpdateWheelsPhysics function
     self.mrLastFuelUsageS = 0
 
     local transmissionKey = key .. ".transmission"
@@ -480,6 +481,12 @@ Motorized.mrOnUpdate = function(self, superFunc, dt, isActiveForInput, isActiveF
         --update motorizedNode get values
         spec.motor.mrLastMotorObjectRotSpeedPrev2 = spec.motor.mrLastMotorObjectRotSpeedPrev1
         spec.motor.mrLastMotorObjectRotSpeedPrev1 = spec.motor.mrLastMotorObjectRotSpeed
+        local lastRpm = spec.motor.mrLastMotorObjectRotSpeed*9.5493 --30/math.pi
+        if lastRpm>spec.motor.mrMotorRpmSmoothed then
+            spec.motor.mrMotorRpmSmoothed = 0.9*spec.motor.mrMotorRpmSmoothed + 0.1*lastRpm
+        else
+            spec.motor.mrMotorRpmSmoothed = 0.99*spec.motor.mrMotorRpmSmoothed + 0.01*lastRpm
+        end
 
         spec.motor.mrLastClutchRotSpeedPrev2 = spec.motor.mrLastClutchRotSpeedPrev1
         spec.motor.mrLastClutchRotSpeedPrev1 = spec.motor.mrLastClutchRotSpeed
@@ -567,7 +574,9 @@ Motorized.mrLoadGears = function(self, superFunc, xmlFile, gearName, key, motorM
             gears = superFunc(self, xmlFile, "forwardGear", key, motorMaxRpm, axleRatio*spec.mrReverseGearsRatio, direction)
             if #gears > 0 then
                 for _, gearEntry in pairs(gears) do
-                    gearEntry.name = "-" .. gearEntry.name
+                    if gearEntry.name:sub(1, 1) ~= "-" then
+                        gearEntry.name = "-" .. gearEntry.name
+                    end
                 end
             end
         end

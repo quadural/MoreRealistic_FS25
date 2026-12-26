@@ -85,7 +85,7 @@ VehicleDebug.mrDrawBaseDebugRendering = function(self, superFunc, x, y)
 --         end
 --         self.mrSlipSmoothed = self.mrSlipSmoothed==nil and 0 or (0.99*self.mrSlipSmoothed + slip) --0.01*slip*100
 
-        local str3 = "Acc pedal:\nBrake pedal:\nEngine braking:\nSlipS:\nDyn Mass:\nSlope:\nClutch pedal:\n"
+        local str3 = "BestStartGear:\nAcc pedal:\nBrake pedal:\nEngine braking:\nSlipS:\nDyn Mass:\nSlope:\nClutch pedal:\nAutoShiftTimer:\n"
 
         local accPedal = self.wheelsUtilSmoothedAcceleratorPedal or 0
         local brakePedal = self.wheelsUtilSmoothedBrakePedal or 0
@@ -104,8 +104,8 @@ VehicleDebug.mrDrawBaseDebugRendering = function(self, superFunc, x, y)
             slopePercent = 100 * verticalDist / horizontalDist
         end
 
-        local str4 = string.format("%1.2f\n", accPedal) .. string.format("%1.2f\n", brakePedal) .. string.format("%s\n",self.spec_motorized.mrLastEngineIsBraking) .. string.format("%1.1f%%\n", 100*self.spec_wheels.mrAvgDrivenWheelsSlip) .. string.format("%1.1fT\n", totalDynamicMass) .. string.format("%1.1f%%\n", slopePercent) .. string.format("%1.0f%%\n",100*self.spec_motorized.motor.manualClutchValue)
-        Utils.renderMultiColumnText(0.17, 0.574, textSize, {str3,str4}, 0.008, {RenderText.ALIGN_RIGHT,RenderText.ALIGN_LEFT})
+        local str4 = string.format("%1.2f\n", self.spec_motorized.motor.mrBestStartGearSelected) .. string.format("%1.2f\n", accPedal) .. string.format("%1.2f\n", brakePedal) .. string.format("%s\n",self.spec_motorized.mrLastEngineIsBraking) .. string.format("%1.1f%%\n", 100*self.spec_wheels.mrAvgDrivenWheelsSlip) .. string.format("%1.1fT\n", totalDynamicMass) .. string.format("%1.1f%%\n", slopePercent) .. string.format("%1.0f%%\n",100*self.spec_motorized.motor.manualClutchValue) .. string.format("%1.0f\n", self.spec_motorized.motor.autoGearChangeTimer)
+        Utils.renderMultiColumnText(0.17, 0.585, textSize, {str3,str4}, 0.008, {RenderText.ALIGN_RIGHT,RenderText.ALIGN_LEFT})
 
         --20250222 - display fuel liter per hour smoothed
         setTextAlignment(RenderText.ALIGN_LEFT)
@@ -128,7 +128,7 @@ VehicleDebug.mrDrawBaseDebugRendering = function(self, superFunc, x, y)
     if self.mrIsMrBaler then
         setTextAlignment(RenderText.ALIGN_LEFT)
         renderText(0.8, 0.60, textSize, string.format("Spd limit=%1.2f", self.mrBalerSpeedLimit))
-        renderText(0.8, 0.62, textSize, string.format("T/h=%1.2f / Avg=%1.2f", self.mrBalerLastTonsPerHour, self.mrBalerLastTonsPerHourAvg))
+        renderText(0.8, 0.62, textSize, string.format("T/h=%1.2f / Avg=%1.2f / LPS=%1.0f", self.mrBalerLastTonsPerHour, self.mrBalerLastTonsPerHourAvg, self.mrBalerLPSM.value))
         renderText(0.8, 0.64, textSize, string.format("Pto power=%1.2f", self.mrBalerLastNeededPower))
     end
 
@@ -164,10 +164,10 @@ VehicleDebug.mrDrawBaseDebugRendering = function(self, superFunc, x, y)
         end
     end
 
-    if Weather.mrCurrentWetnessMin~=nil then
-        setTextAlignment(RenderText.ALIGN_LEFT)
-        renderText(0.71, 0.913, textSize, string.format("MinWetness: %1.2f / Damp: %1.2f / Wetness: %1.2f", Weather.mrCurrentWetnessMin, Weather.mrCurrentWetnessDamp, Weather.mrCurrentWetness))
-    end
+    --if Weather.mrCurrentWetnessMin~=nil then
+    --    setTextAlignment(RenderText.ALIGN_LEFT)
+    --    renderText(0.71, 0.913, textSize, string.format("MinWetness: %1.2f / Damp: %1.2f / Wetness: %1.2f", Weather.mrCurrentWetnessMin, Weather.mrCurrentWetnessDamp, Weather.mrCurrentWetness))
+    --end
 
     return ret
 

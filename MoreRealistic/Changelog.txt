@@ -575,3 +575,10 @@ fix bug : air consumption when going at more than 7.2kph in reverse ("manual dir
             - Add pto/hydraulics power to tipping trailers
             - Add strawFx parameter for combines (Ex: strawwalkers combines giving more straw than rotary ones)
             - Add Fendt 200V vario
+            - Rolling resistance now relies on "Brixius" simplified formula (make sure to get IF or VF tires when trying to beat 1.0 wetness !)
+            - fix lua bug at loading time when PrecisionFarming is present in mod folder but not active
+            - new weather system (with subsoil and topsoil wetness) to avoid the base game very quick change in wetness (from 0 to 100% in 5 real time min, even less if the time scale in game is higher than 1)
+            - Improved autoshift logic
+            - Add Fiatagri 160 and 180-90 DT
+            - Add Fendt 500 vario
+            - Balers code improvement (speed limit, MF1840 cheating center of gravity of dropped bales for a few seconds)

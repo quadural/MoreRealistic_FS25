@@ -72,9 +72,6 @@
             <!-- steering axle speed limit -->
             <set path="vehicle.attachable.steeringAxleAngleScale#endSpeed" value="30" />
 
-            <!-- add power consumption while tipping -->
-            <set path="vehicle.powerConsumer#ptoRpm" value="300" />
-
 
         </attributes>
     </parentFile>

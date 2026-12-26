@@ -1,4 +1,5 @@
 RealisticUtils = {}
+local RealisticUtils_mt = Class(RealisticUtils)
 
 RealisticUtils.defaultVehiclesModifiedData = {}
 RealisticUtils.defaultVehicleMrFilenameToGenuineFilename = {}
@@ -300,3 +301,77 @@ RealisticUtils.getCenterOfMass = function(object)
     return coordinateNode, cx, cy, cz
 end
 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RealisticUtils.LitersPerSecondMeter = {}
+local LitersPerSecondMeter_mt = Class(RealisticUtils.LitersPerSecondMeter)
+
+-- windowSeconds: rolling time window to average over (e.g., 1.0 for 1-second rate, 0.5 for faster reaction)
+function RealisticUtils.LitersPerSecondMeter.new(windowSeconds, customMt)
+    local self = setmetatable({}, customMt or LitersPerSecondMeter_mt)
+
+    self.window = windowSeconds or 1.0
+    self.samples = {}
+    self.lastTime = nil
+    self.value = 0.0
+
+    return self
+end
+
+-- Pass litersEatenSinceLastCall (e.g., 0, 12.5, 0, 14.0...)
+function RealisticUtils.LitersPerSecondMeter:update(litersEaten)
+    local currentTime = g_time or 0
+
+    -- Initialize timestamp on first call
+    if self.lastTime == nil then
+        self.lastTime = currentTime
+        self.value = 0.0
+        return self.value
+    end
+
+    local dt = (currentTime - self.lastTime) / 1000.0
+    self.lastTime = currentTime
+
+    if dt <= 0 then
+        return self.value
+    end
+
+    -- Record this tick's liters and elapsed time
+    table.insert(self.samples, {
+        time = currentTime,
+        liters = litersEaten or 0.0,
+        dt = dt
+    })
+
+    -- Drop samples older than the rolling window
+    local cutoffTime = currentTime - (self.window * 1000.0)
+    while #self.samples > 0 and self.samples[1].time < cutoffTime do
+        table.remove(self.samples, 1)
+    end
+
+    -- Sum total liters and total elapsed time in the window
+    local totalLiters = 0.0
+    local totalTime = 0.0
+    for _, sample in ipairs(self.samples) do
+        totalLiters = totalLiters + sample.liters
+        totalTime = totalTime + sample.dt
+    end
+
+    -- Direct Liters Per Second calculation
+    if totalTime > 0 then
+        self.value = totalLiters / totalTime
+    else
+        self.value = 0.0
+    end
+
+    return self.value
+end
+
+function RealisticUtils.LitersPerSecondMeter:reset()
+    self.samples = {}
+    self.lastTime = nil
+    self.value = 0.0
+end
+
+function RealisticUtils.createLitersPerSecondMeter(windowSeconds)
+    return RealisticUtils.LitersPerSecondMeter.new(windowSeconds)
+end
